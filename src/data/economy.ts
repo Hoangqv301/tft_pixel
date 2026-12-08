@@ -89,14 +89,14 @@ export function getBaseRoundGold(stage: number, round: number): number {
 }
 
 /**
- * Thưởng chuỗi thắng hoặc thua chuẩn TFT:
- * Chuỗi 2–3 trận: +1 vàng | Chuỗi 4 trận: +2 vàng | Chuỗi 5+ trận: +3 vàng
+ * Thưởng chuỗi thắng hoặc thua chuẩn TFT (OP.GG / DTCLMeta):
+ * Chuỗi 2–4 trận: +1 vàng | Chuỗi 5 trận: +2 vàng | Chuỗi 6+ trận: +3 vàng
  * (Vòng PvE đánh quái không làm ngắt chuỗi và cũng không cộng thêm số trận vào chuỗi)
  */
 export function getStreakBonus(streak: number): number {
   const abs = Math.abs(streak);
-  if (abs >= 5) return 3;
-  if (abs === 4) return 2;
+  if (abs >= 6) return 3;
+  if (abs === 5) return 2;
   if (abs >= 2) return 1;
   return 0;
 }

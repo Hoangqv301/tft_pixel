@@ -2048,8 +2048,8 @@ export function App() {
         return;
       }
 
-      // Authentic TFT Gold Payout for upcoming round:
-      // 1-2 (+2), 1-3 (+2), 1-4 (+3), 2-1 (+4), 2-2+ (+5) + Interest (0..5) + Streak (2-3:+1, 4:+2, 5+:+3) + PvP Win (+1 BEFORE interest)
+      // Authentic TFT Gold Payout for upcoming round (OP.GG / DTCLMeta):
+      // 1-2 (+2), 1-3 (+2), 1-4 (+3), 2-1 (+4), 2-2+ (+5) + Interest (0..5) + Streak (2-4:+1, 5:+2, 6+:+3) + PvP Win (+1 BEFORE interest)
       const nextRoundInfo = getStageInfo(roundIndex + 1);
       const baseGold = getBaseRoundGold(nextRoundInfo.stage, nextRoundInfo.round);
       const goldBeforeInterest = latestRef.current.gold + orbGoldCollected + winBonusGold;

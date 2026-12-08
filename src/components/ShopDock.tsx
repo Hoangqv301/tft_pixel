@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, RefreshCw, TrendingUp, Unlock } from 'lucide-react';
 import { CHAMPIONS, PLAYABLE_CHAMPIONS } from '../data/champions';
-import { MAX_LEVEL, SHOP_ODDS, XP_TO_NEXT } from '../data/economy';
+import { getStreakBonus, MAX_LEVEL, SHOP_ODDS, XP_TO_NEXT } from '../data/economy';
 import { TRAITS } from '../data/traits';
 import {
   getChampionFallbackSrc,
@@ -83,10 +83,12 @@ export const ShopDock: React.FC<ShopDockProps> = ({
 }) => {
   const [hoveredCard, setHoveredCard] = useState<{ champId: string; slotIdx: number } | null>(null);
   const [hoveredTrait, setHoveredTrait] = useState<{ traitId: TraitId; slotIdx: number } | null>(null);
+  const [hoverEconomy, setHoverEconomy] = useState(false);
 
   const xpNeeded = Math.max(2, (XP_TO_NEXT[level] || 999) - xpReduction);
   const odds = SHOP_ODDS[level] || SHOP_ODDS[9];
   const currentInterest = Math.min(maxInterest, Math.floor(gold / 10));
+  const currentStreakGold = getStreakBonus(streak);
   const ownedChampSet = new Set(ownedUnits.map((u) => u.champId));
   const plannedSet = new Set(plannedChampIds);
   const activeTraitMap = new Map(activeTraits.map((t) => [t.trait.id, t]));
@@ -176,9 +178,12 @@ export const ShopDock: React.FC<ShopDockProps> = ({
           </div>
         </div>
 
-        {/* Center: Total Gold + Win/Loss Streak Icon + Interest */}
+        {/* Center: Total Gold + Win/Loss Streak Icon + Interest (with full TFT Economy Breakdown Hover!) */}
         <div
+          onMouseEnter={() => setHoverEconomy(true)}
+          onMouseLeave={() => setHoverEconomy(false)}
           style={{
+            position: 'relative',
             display: 'flex',
             alignItems: 'center',
             gap: 10,
@@ -187,6 +192,7 @@ export const ShopDock: React.FC<ShopDockProps> = ({
             border: '1.5px solid #c89b3c',
             borderRadius: 14,
             boxShadow: '0 0 12px rgba(250, 204, 21, 0.2)',
+            cursor: 'help',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
@@ -196,21 +202,11 @@ export const ShopDock: React.FC<ShopDockProps> = ({
             </span>
           </div>
 
-          <span
-            title={`Lợi tức hiện tại: +${currentInterest} vàng mỗi vòng (tối đa +${maxInterest})`}
-            style={{ fontSize: 10.5, fontWeight: 700, color: '#fde047', opacity: 0.9 }}
-          >
+          <span style={{ fontSize: 10.5, fontWeight: 700, color: '#fde047', opacity: 0.9 }}>
             (+{currentInterest}g)
           </span>
 
           <div
-            title={
-              streak > 0
-                ? `Chuỗi thắng ${streak} trận (+Vàng mỗi vòng)`
-                : streak < 0
-                ? `Chuỗi thua ${Math.abs(streak)} trận (+Vàng mỗi vòng)`
-                : 'Chưa có chuỗi thắng/thua'
-            }
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -230,7 +226,55 @@ export const ShopDock: React.FC<ShopDockProps> = ({
             }}
           >
             {streak > 0 ? `🔥 ${streak}` : streak < 0 ? `💧 ${Math.abs(streak)}` : '🔥 0'}
+            {currentStreakGold > 0 && (
+              <span style={{ color: '#4ade80', fontSize: 9.5 }}>(+{currentStreakGold})</span>
+            )}
           </div>
+
+          {hoverEconomy && (
+            <div
+              className="pixel-panel-gold"
+              style={{
+                position: 'absolute',
+                bottom: 'calc(100% + 10px)',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: 285,
+                padding: '10px 12px',
+                background: 'rgba(8, 12, 24, 0.98)',
+                boxShadow: '0 12px 32px rgba(0, 0, 0, 0.92)',
+                zIndex: 98,
+                pointerEvents: 'none',
+                fontSize: 11,
+                color: '#e2e8f0',
+                lineHeight: 1.45,
+              }}
+            >
+              <div style={{ fontSize: 12.5, fontWeight: 800, color: '#facc15', marginBottom: 6 }}>
+                🪙 BẢNG TÍNH VÀNG & LỢI TỨC CHUẨN TFT
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
+                <span>• Lợi tức hiện tại ({gold}g):</span>
+                <strong style={{ color: '#fde047' }}>+{currentInterest}g (tối đa +{maxInterest}g)</strong>
+              </div>
+              <div style={{ fontSize: 10, color: '#94a3b8', marginBottom: 6 }}>
+                0–9: +0 · 10–19: +1 · 20–29: +2 · 30–39: +3 · 40–49: +4 · 50+: +5
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
+                <span>
+                  • {streak > 0 ? `Chuỗi thắng ${streak}` : streak < 0 ? `Chuỗi thua ${Math.abs(streak)}` : 'Chuỗi hiện tại'}:
+                </span>
+                <strong style={{ color: '#4ade80' }}>+{currentStreakGold}g</strong>
+              </div>
+              <div style={{ fontSize: 10, color: '#94a3b8', marginBottom: 6 }}>
+                2–4 trận: +1g · 5 trận: +2g · 6+ trận: +3g
+              </div>
+              <div style={{ fontSize: 10, color: '#7dd3fc', borderTop: '1px solid #1e293b', paddingTop: 5 }}>
+                • Vàng vòng: 1-2 (+2), 1-3 (+2), 1-4 (+3), 2-1 (+4), 2-2+ (+5)
+                <br />• Thắng PvP: +1g (tính trước khi khóa lợi tức)
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right: Tier Roll Odds (1..5 & 7 Cost) + Lock Shop */}
