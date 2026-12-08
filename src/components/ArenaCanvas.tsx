@@ -188,6 +188,7 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
   const [hoveredRackItem, setHoveredRackItem] = useState<ItemId | null>(null);
   const [hoveredRackIdx, setHoveredRackIdx] = useState<number | null>(null);
   const [draggingItemIdx, setDraggingItemIdx] = useState<number | null>(null);
+  const itemDragHoverUidRef = useRef<string | null>(null);
   const [hoveredAugSlot, setHoveredAugSlot] = useState<number | null>(null);
 
   const renderStateRef = useRef({
@@ -322,7 +323,7 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
     };
   };
 
-  const findUnitAtPos = (px: number, py: number): OwnedUnit | null => {
+  const findUnitAtPos = (px: number, py: number, hitRadius = 38): OwnedUnit | null => {
     const layout = layoutRef.current;
     // 1. Always check player bench slots first
     const benchSlot = pixelToBenchSlot(px, py, layout);
@@ -337,7 +338,7 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
     const sim = combatSimRef.current;
     if ((phase === 'combat' || phase === 'round_end') && sim) {
       let bestOwned: OwnedUnit | null = null;
-      let bestDist = 38;
+      let bestDist = hitRadius;
       for (const cu of sim.units) {
         if (!cu.alive || cu.team !== 'player') continue;
         const d = Math.hypot(px - cu.x, py - (cu.y - 16));
@@ -354,7 +355,7 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
 
     // 3. Prep / Non-combat: check sprite proximity around every player board unit (body + head!), then exact hex!
     let nearestPrep: OwnedUnit | null = null;
-    let nearestPrepDist = 34;
+    let nearestPrepDist = Math.max(34, hitRadius);
     for (const u of ownedUnits) {
       if (u.location.type !== 'board') continue;
       const pos = hexToPixel(u.location.col, u.location.row, layout);
@@ -434,7 +435,7 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
       }
     }
 
-    const clickedUnit = findUnitAtPos(x, y);
+    const clickedUnit = findUnitAtPos(x, y, selectedItemIndex !== null ? 52 : 38);
     if (selectedItemIndex !== null && clickedUnit) {
       onEquipItem(selectedItemIndex, clickedUnit.uid);
       return;
@@ -631,6 +632,11 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const layout = layoutRef.current;
+
+    // Live hit-test the moving champion (or bench/prep champion) right under the dragged item!
+    const targetUnit = findUnitAtPos(x, y, 54);
+    itemDragHoverUidRef.current = targetUnit ? targetUnit.uid : null;
+
     const benchSlot = pixelToBenchSlot(x, y, layout);
     if (benchSlot !== null) setHoverTarget({ type: 'bench', slot: benchSlot });
     else {
@@ -641,6 +647,7 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
 
   const handleDrop = (e: React.DragEvent<HTMLCanvasElement>) => {
     e.preventDefault();
+    itemDragHoverUidRef.current = null;
     const itemIdxStr = e.dataTransfer.getData('text/tft-item-index');
     if (!itemIdxStr) return;
     const itemIdx = parseInt(itemIdxStr, 10);
@@ -649,7 +656,7 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
     const rect = canvasRef.current!.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const unit = findUnitAtPos(x, y);
+    const unit = findUnitAtPos(x, y, 54);
     if (unit) onEquipItem(itemIdx, unit.uid);
   };
 
@@ -1284,6 +1291,19 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
       if ((curPhase === 'combat' || curPhase === 'round_end') && sim) {
         const sorted = [...sim.units].filter((u) => u.alive).sort((a, b) => a.y - b.y);
         for (const u of sorted) {
+          const isItemDropTarget = u.team === 'player' && itemDragHoverUidRef.current === u.uid;
+          if (isItemDropTarget) {
+            ctx.save();
+            const pulse = 1 + Math.sin(time * 12) * 0.08;
+            ctx.strokeStyle = '#fde047';
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 18;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(u.x, u.y + 4, 28 * pulse, 12 * pulse, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
           drawBoardChampionToken(ctx, {
             champId: u.champId,
             x: u.x,
@@ -1302,13 +1322,39 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
             castAnim: u.castAnimTimer,
             hitFlash: u.hitFlashTimer,
             stunned: u.stunTimer > 0,
-            isSelected: u.uid === curSelectedUnitUid,
+            isSelected: u.uid === curSelectedUnitUid || isItemDropTarget,
             isMonster: u.isMonster,
             showName: false,
             isMoving: Math.hypot(u.targetX - u.x, u.targetY - u.y) > 3.5,
             isCelebrating: curPhase === 'round_end' && sim.winner === u.team,
             hexRadius,
           });
+          if (isItemDropTarget && curSelectedItemIndex !== null && curItemInventory[curSelectedItemIndex]) {
+            const dragItemId = curItemInventory[curSelectedItemIndex];
+            const ownedMatch = curOwnedUnits.find((ou) => ou.uid === u.uid);
+            const existingComp = ownedMatch?.items.find((it) => isComponentItem(it));
+            const combinedPreview =
+              isComponentItem(dragItemId) && existingComp && isComponentItem(existingComp)
+                ? combineComponents(dragItemId, existingComp)
+                : null;
+            const tagText = combinedPreview
+              ? `⚒️ GHÉP: ${ITEMS[combinedPreview].shortName}`
+              : `✨ LẮP: ${ITEMS[dragItemId].shortName}`;
+            ctx.save();
+            ctx.font = '800 10.5px "Be Vietnam Pro", sans-serif';
+            const tw = ctx.measureText(tagText).width + 14;
+            drawRoundedRectPath(ctx, u.x - tw / 2, u.y - 78, tw, 18, 6);
+            ctx.fillStyle = 'rgba(8, 12, 26, 0.94)';
+            ctx.fill();
+            ctx.strokeStyle = combinedPreview ? '#facc15' : '#4ade80';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.fillStyle = combinedPreview ? '#fef08a' : '#86efac';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(tagText, u.x, u.y - 69);
+            ctx.restore();
+          }
         }
 
         for (const u of curOwnedUnits) {
@@ -1373,7 +1419,14 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
 
           if (u.location.type === 'bench') {
             const sx = layout.benchStartX + u.location.slot * layout.benchSlotW;
-            drawBenchChibiUnit(u, sx, layout.benchY, layout.benchSlotW, layout.benchSlotH, u.uid === curSelectedUnitUid);
+            drawBenchChibiUnit(
+              u,
+              sx,
+              layout.benchY,
+              layout.benchSlotW,
+              layout.benchSlotH,
+              u.uid === curSelectedUnitUid || itemDragHoverUidRef.current === u.uid
+            );
           } else {
             const pos = hexToPixel(u.location.col, u.location.row, layout);
             drawBoardChampionToken(ctx, {
@@ -1394,19 +1447,20 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
               castAnim: 0,
               hitFlash: 0,
               stunned: false,
-              isSelected: u.uid === curSelectedUnitUid,
+              isSelected: u.uid === curSelectedUnitUid || itemDragHoverUidRef.current === u.uid,
               showName: true,
               hexRadius,
             });
           }
 
-          if (curSelectedItemIndex !== null && curHoverTarget) {
+          if (curSelectedItemIndex !== null && (curHoverTarget || itemDragHoverUidRef.current)) {
             const matchesHover =
-              (curHoverTarget.type === 'board' &&
+              itemDragHoverUidRef.current === u.uid ||
+              (curHoverTarget?.type === 'board' &&
                 u.location.type === 'board' &&
                 curHoverTarget.col === u.location.col &&
                 curHoverTarget.row === u.location.row) ||
-              (curHoverTarget.type === 'bench' &&
+              (curHoverTarget?.type === 'bench' &&
                 u.location.type === 'bench' &&
                 curHoverTarget.slot === u.location.slot);
             if (matchesHover) {
@@ -1754,6 +1808,7 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
                 onDragEnd={() => {
                   setDraggingItemIdx(null);
                   setHoveredRackIdx(null);
+                  itemDragHoverUidRef.current = null;
                 }}
                 onDragOver={(e) => {
                   if (draggingItemIdx !== null && draggingItemIdx !== idx && itemId) {

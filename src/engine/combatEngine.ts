@@ -150,6 +150,120 @@ export class CombatSimulation {
     }
   }
 
+  /**
+   * Immediately applies a newly equipped or combined item onto a living player unit MID-COMBAT!
+   * Updates u.items (so icon & combat passives like Guinsoo/Shojin/BT/Warmog activate right away)
+   * and immediately grants all flat & percentage stats to the moving champion!
+   */
+  public applyLiveItemEquip(
+    unitUid: string,
+    addedItemId: ItemId,
+    replacedComponentId?: ItemId
+  ): boolean {
+    const u = this.units.find((cu) => cu.uid === unitUid && cu.alive && cu.team === 'player');
+    if (!u) return false;
+    const def = CHAMPIONS[u.champId];
+    if (!def) return false;
+
+    const hpMult = u.stars === 1 ? 1 : u.stars === 2 ? 1.8 : 3.2;
+    const adMult = u.stars === 1 ? 1 : u.stars === 2 ? 1.65 : 2.8;
+    const baseStarHp = Math.round(def.maxHp * hpMult);
+    const baseStarAd = Math.round(def.ad * adMult);
+    const baseChampAs = def.attackSpeed;
+
+    const applyItemDelta = (iid: ItemId, sign: 1 | -1) => {
+      const it = ITEMS[iid];
+      if (!it) return;
+      const st = it.stats;
+      let hpDelta = 0;
+      if (st.hp) hpDelta += st.hp;
+      if (st.hpPct) hpDelta += Math.round(baseStarHp * st.hpPct);
+      if (hpDelta !== 0) {
+        u.maxHp = Math.max(100, u.maxHp + sign * hpDelta);
+        if (sign > 0) u.hp = Math.min(u.maxHp, u.hp + hpDelta);
+        else u.hp = Math.min(u.maxHp, Math.max(1, u.hp));
+      }
+      let adDelta = 0;
+      if (st.ad) adDelta += st.ad;
+      if (st.adPct) adDelta += Math.round(baseStarAd * st.adPct);
+      if (adDelta !== 0) u.ad = Math.max(10, u.ad + sign * adDelta);
+      if (st.ap) u.ap = Math.max(0, u.ap + sign * st.ap);
+      if (st.as) {
+        const asDelta = baseChampAs * st.as;
+        u.baseAttackSpeed = Math.max(0.25, u.baseAttackSpeed + sign * asDelta);
+        u.attackSpeed = Math.min(5.0, Math.max(0.25, u.attackSpeed + sign * asDelta));
+      }
+      if (st.armor) {
+        u.armor = Math.max(0, u.armor + sign * st.armor);
+        u.baseArmor = Math.max(0, u.baseArmor + sign * st.armor);
+      }
+      if (st.mr) {
+        u.mr = Math.max(0, u.mr + sign * st.mr);
+        u.baseMr = Math.max(0, u.baseMr + sign * st.mr);
+      }
+      if (st.mana && sign > 0) {
+        u.mana = Math.min(u.maxMana, u.mana + st.mana);
+      }
+      if (st.critChance) u.critChance = Math.min(1, Math.max(0, u.critChance + sign * st.critChance));
+      if (st.critDamage) u.critMult = Math.max(1.2, u.critMult + sign * st.critDamage);
+      if (st.omnivamp) u.omnivamp = Math.max(0, u.omnivamp + sign * st.omnivamp);
+      if (st.dmgAmp) u.dmgAmp = Math.max(0.5, u.dmgAmp + sign * st.dmgAmp);
+      if (st.dmgReduction) u.dmgReduction = Math.min(0.65, Math.max(0, u.dmgReduction + sign * st.dmgReduction));
+      if (st.range) u.range = Math.max(1, u.range + sign * st.range);
+
+      if (sign > 0) {
+        if (iid === 'infinity_edge' || iid === 'jeweled_gauntlet') {
+          if (u.spellCrit) u.critMult += 0.15;
+          u.spellCrit = true;
+        }
+        if (iid === 'blue_buff') {
+          u.maxMana = Math.max(20, u.maxMana - 10);
+          u.mana = Math.min(u.maxMana, u.mana);
+        }
+        if (iid === 'quicksilver') u.ccImmune = true;
+        if (iid === 'crownguard') u.shield += Math.round(u.maxHp * 0.25);
+        if (iid === 'adaptive_helm') {
+          if (u.row <= 5) {
+            u.armor += 40;
+            u.mr += 40;
+          } else {
+            u.ap += 20;
+          }
+        }
+      }
+    };
+
+    if (replacedComponentId) {
+      const idx = u.items.indexOf(replacedComponentId);
+      if (idx !== -1) {
+        u.items.splice(idx, 1);
+        applyItemDelta(replacedComponentId, -1);
+      }
+    }
+
+    u.items.push(addedItemId);
+    applyItemDelta(addedItemId, 1);
+
+    // Thief's Gloves equipped mid-combat immediately grants 2 random completed items!
+    if (addedItemId === 'thiefs_gloves') {
+      const tgPool = COMPLETED_ITEMS.filter(
+        (it) => it.id !== 'thiefs_gloves' && !it.grantsTeamSize && !it.grantsTrait
+      );
+      if (tgPool.length >= 2) {
+        const idx1 = Math.floor(this.rng() * tgPool.length);
+        const idx2 = (idx1 + 1 + Math.floor(this.rng() * (tgPool.length - 1))) % tgPool.length;
+        u.items.push(tgPool[idx1].id, tgPool[idx2].id);
+        applyItemDelta(tgPool[idx1].id, 1);
+        applyItemDelta(tgPool[idx2].id, 1);
+      }
+    }
+
+    const itDef = ITEMS[addedItemId];
+    this.spawnEffect('starup', u.x, u.y, 36, itDef?.color || '#facc15', 0.5);
+    this.spawnFloatText(u.x, u.y - 34, `✨ +${itDef?.shortName || addedItemId}!`, '#fef08a', 0.9);
+    return true;
+  }
+
   private initDamageRecord(u: CombatUnit) {
     this.damageMap[u.uid] = {
       uid: u.uid,

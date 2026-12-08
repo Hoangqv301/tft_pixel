@@ -1366,6 +1366,10 @@ export function App() {
 
       // === CONSUMABLE 1: NAM CHÂM HỦY TRANG BỊ (ITEM REMOVER) ===
       if (itemId === 'item_remover') {
+        if (phase === 'combat' && unit.location.type === 'board') {
+          showBanner('KHÔNG THỂ THÁO ĐỒ KHI TƯỚNG ĐANG ĐÁNH!', '#f59e0b', undefined, 1400);
+          return;
+        }
         if (unit.items.length === 0) {
           showBanner('TƯỚNG NÀY CHƯA CÓ TRANG BỊ!', '#f59e0b', undefined, 1300);
           return;
@@ -1386,6 +1390,10 @@ export function App() {
 
       // === CONSUMABLE 2: BÚA RÈN (REFORGER) ===
       if (itemId === 'reforger') {
+        if (phase === 'combat' && unit.location.type === 'board') {
+          showBanner('KHÔNG THỂ RÈN ĐỒ KHI TƯỚNG ĐANG ĐÁNH!', '#f59e0b', undefined, 1400);
+          return;
+        }
         if (unit.items.length === 0) {
           showBanner('TƯỚNG NÀY CHƯA CÓ TRANG BỊ ĐỂ RÈN!', '#f59e0b', undefined, 1300);
           return;
@@ -1447,6 +1455,12 @@ export function App() {
                   return { ...u, items: nextItems };
                 })
               );
+              // Immediately apply combined item stats & passives to the live fighting unit!
+              if ((phase === 'combat' || phase === 'round_end') && combatSimRef.current) {
+                if (combatSimRef.current.applyLiveItemEquip(unitUid, combined, existingComp)) {
+                  setDamageRecords(Object.values(combatSimRef.current.damageMap).map((r) => ({ ...r })));
+                }
+              }
               setItemInventory((inv) => inv.filter((_, i) => i !== itemIdx));
               setSelectedItemIndex(null);
               sfx.playItemCombine();
@@ -1465,11 +1479,17 @@ export function App() {
       setOwnedUnits((prev) =>
         prev.map((u) => (u.uid === unitUid ? { ...u, items: [...u.items, itemId] } : u))
       );
+      // Immediately apply newly equipped item stats & passives to the live fighting unit!
+      if ((phase === 'combat' || phase === 'round_end') && combatSimRef.current) {
+        if (combatSimRef.current.applyLiveItemEquip(unitUid, itemId)) {
+          setDamageRecords(Object.values(combatSimRef.current.damageMap).map((r) => ({ ...r })));
+        }
+      }
       setItemInventory((inv) => inv.filter((_, i) => i !== itemIdx));
       setSelectedItemIndex(null);
       sfx.playBuy();
     },
-    [itemInventory, ownedUnits, grantUnitToBench, showBanner]
+    [itemInventory, ownedUnits, phase, grantUnitToBench, showBanner]
   );
 
   const collectSingleOrb = useCallback(
