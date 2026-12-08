@@ -260,6 +260,7 @@ export function App() {
   const [itemInventory, setItemInventory] = useState<ItemId[]>([]);
   const [selectedUnitUid, setSelectedUnitUid] = useState<string | null>(null);
   const [inspectedEnemy, setInspectedEnemy] = useState<{
+    uid?: string;
     champId: string;
     stars: 1 | 2 | 3;
     items: ItemId[];
@@ -2357,7 +2358,7 @@ export function App() {
             onQuickToggleUnit={handleQuickToggleUnit}
             onSelectUnit={(uid) => {
               setSelectedUnitUid(uid);
-              if (uid) setInspectedEnemy(null);
+              setInspectedEnemy(null);
             }}
             onSelectItem={setSelectedItemIndex}
             onEquipItem={handleEquipItem}
@@ -2438,6 +2439,15 @@ export function App() {
             unit={selectedUnit}
             canSell={phase !== 'combat' || selectedUnit.location.type === 'bench'}
             activeTraits={activeTraits}
+            specialTraits={specialTraits}
+            playerLevel={level}
+            liveUnit={
+              phase === 'combat' || phase === 'round_end'
+                ? combatSimRef.current?.units.find((cu) => cu.uid === selectedUnit.uid) || null
+                : null
+            }
+            ownedBoardChampIds={new Set(boardUnits.map((u) => u.champId))}
+            unlockedIds={unlockedIds}
             onSell={handleSellUnit}
             onClose={() => setSelectedUnitUid(null)}
           />
@@ -2446,7 +2456,7 @@ export function App() {
         {!selectedUnit && inspectedEnemy && (
           <UnitInspector
             unit={{
-              uid: 'enemy_inspect',
+              uid: inspectedEnemy.uid || 'enemy_inspect',
               champId: inspectedEnemy.champId,
               stars: inspectedEnemy.stars,
               items: inspectedEnemy.items,
@@ -2456,6 +2466,13 @@ export function App() {
             isEnemy
             enemyLabel={inspectedEnemy.name}
             activeTraits={activeTraits}
+            liveUnit={
+              (phase === 'combat' || phase === 'round_end') && inspectedEnemy.uid
+                ? combatSimRef.current?.units.find((cu) => cu.uid === inspectedEnemy.uid) || null
+                : null
+            }
+            ownedBoardChampIds={new Set(boardUnits.map((u) => u.champId))}
+            unlockedIds={unlockedIds}
             onSell={() => {}}
             onClose={() => setInspectedEnemy(null)}
           />
@@ -2760,6 +2777,17 @@ export function App() {
               ...prev.filter((e) => performance.now() - e.createdAt < e.durationMs),
               bev,
             ]);
+          }}
+          onTestFinisher={(tactId) => {
+            const tact = TACTICIANS[tactId];
+            sfx.playStarUp(3);
+            setFinisherEvent({
+              id: `fin_preview_${Date.now()}`,
+              tactician: tact,
+              victimName: 'Đối Thủ Thử Nghiệm',
+              isVictoryFinal: false,
+            });
+            window.setTimeout(() => setFinisherEvent(null), 2600);
           }}
           onClose={() => setShowCosmetics(false)}
         />

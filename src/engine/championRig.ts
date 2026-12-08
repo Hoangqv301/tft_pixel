@@ -2498,9 +2498,33 @@ export function drawChampionCharacter(ctx: CanvasRenderingContext2D, opts: DrawC
   // === 2. AI 2D CHIBI GAME SPRITE (WITH LIVE2D BREATHING, WALKING, LUNGE, SLASH & CAST MOTION!) ===
   const chibiSprite = getLoadedChibiSprite(opts.champId);
 
+  type CastMotionKind =
+    | 'spin'
+    | 'leap_slam'
+    | 'dash_slash'
+    | 'beam_channel'
+    | 'volley'
+    | 'music_aura'
+    | 'sky_call'
+    | 'shield_fortress';
+
+  const getCastMotion = (): CastMotionKind => {
+    const id = opts.champId;
+    if (['garen', 'katarina', 'samira', 'smeech', 'lillia', 'wukong', 'olaf', 'darius', 'kayn', 'riven', 'briar'].includes(id)) return 'spin';
+    if (['sett', 'mordekaiser', 'gnar', 'leesin', 'ksante', 'vi', 'jax', 'braum', 'zac', 'poppy', 'amumu', 'nunu', 'rell', 'sejuani', 'illaoi', 'kobuko', 'renekton', 'aatrox', 'yorick', 'baron_nashor', 'tibbers'].includes(id)) return 'leap_slam';
+    if (['yasuo', 'yone', 'akali', 'akali_kda', 'akali_td', 'zed', 'viego', 'qiyana', 'ekko', 'fiora', 'irelia', 'talon', 'kassadin', 'pyke', 'khazix', 'evelynn'].includes(id)) return 'dash_slash';
+    if (['lux', 'jhin', 'ezreal', 'lulu', 'lucian', 'velkoz', 'viktor', 'mel', 'malzahar', 'syndra', 'cassiopeia', 'brand', 'heimerdinger', 'twisted_fate', 'annie'].includes(id)) return 'beam_channel';
+    if (['jinx', 'ashe', 'vayne', 'xayah', 'ziggs', 'kaisa', 'aphelios', 'caitlyn', 'miss_fortune', 'varus', 'tristana', 'twitch', 'zeri', 'draven', 'sivir', 'corki', 'smolder', 'yunara'].includes(id)) return 'volley';
+    if (['sona', 'seraphine', 'ahri', 'bard', 'neeko', 'rakan', 'yuumi', 'milio', 'nami', 'janna', 'soraka', 'zoe', 'aurora', 'hwei', 'teemo'].includes(id)) return 'music_aura';
+    if (['leona', 'karthus', 'aurelion', 'morgana', 'swain', 'thresh', 'lissandra', 'orianna', 'elise', 'taliyah', 'kayle', 'belveth', 'azir', 'veigar', 'sylas'].includes(id)) return 'sky_call';
+    if (def.role.includes('Tank')) return 'shield_fortress';
+    if (def.range >= 3) return def.skillDamageType === 'physical' ? 'volley' : 'beam_channel';
+    return 'dash_slash';
+  };
+
   ctx.save();
   if (chibiSprite && (chibiSprite.naturalWidth || chibiSprite.width) > 0) {
-    // Anchor at the feet so squash-and-stretch breathing, walking hop & attack lunge feel like Spine 2D animation!
+    // Anchor at the feet so squash-and-stretch breathing, walking hop & SKILL-SPECIFIC cast animations look alive!
     const breath = Math.sin(opts.time * 4.4 + phaseOffset);
     const atkTilt = opts.attackAnim > 0 ? atkWave * 0.28 : 0;
     const hitTilt = opts.hitFlash > 0 ? -opts.hitFlash * 0.32 : 0;
@@ -2509,23 +2533,143 @@ export function drawChampionCharacter(ctx: CanvasRenderingContext2D, opts: DrawC
     const moveSquash = opts.isMoving ? Math.sin(opts.time * 16 + phaseOffset) * 0.05 : 0;
     const atkStretchX = opts.attackAnim > 0 ? 0.1 : 0;
     const atkSquashY = opts.attackAnim > 0 ? -0.06 : 0;
-    const scaleX = (1 - breath * 0.022 + atkStretchX - moveSquash) * (opts.facing >= 0 ? 1 : -1);
-    const scaleY = 1 + breath * 0.03 + atkSquashY + moveSquash + (opts.castAnim > 0 ? 0.08 : 0);
+
+    // Skill-specific motion offsets when casting!
+    const castProg = opts.castAnim > 0 ? Math.max(0, Math.min(1, 1 - opts.castAnim / 0.62)) : 0;
+    const castKind = opts.castAnim > 0 ? getCastMotion() : null;
+    const faceSign = opts.facing >= 0 ? 1 : -1;
+    let castOffsetX = 0;
+    let castOffsetY = 0;
+    let castRot = 0;
+    let castScaleX = 0;
+    let castScaleY = 0;
+
+    if (castKind === 'spin') {
+      castRot = castProg * Math.PI * 4;
+      castOffsetY = -Math.sin(castProg * Math.PI) * 10;
+      castScaleX = 0.1;
+      castScaleY = -0.04;
+    } else if (castKind === 'leap_slam') {
+      castOffsetY = -Math.sin(castProg * Math.PI) * 28;
+      castOffsetX = Math.sin(castProg * Math.PI) * 10 * faceSign;
+      castRot = (castProg < 0.5 ? -0.25 : 0.38) * Math.sin(castProg * Math.PI);
+      castScaleX = castProg > 0.72 ? 0.22 : -0.06;
+      castScaleY = castProg > 0.72 ? -0.16 : 0.14;
+    } else if (castKind === 'dash_slash') {
+      castOffsetX = Math.sin(castProg * Math.PI) * 22 * faceSign;
+      castOffsetY = -Math.sin(castProg * Math.PI) * 6;
+      castRot = Math.sin(castProg * Math.PI) * 0.34;
+      castScaleX = 0.16;
+      castScaleY = -0.08;
+    } else if (castKind === 'beam_channel') {
+      castOffsetX = -Math.sin(castProg * Math.PI) * 7 * faceSign;
+      castOffsetY = -Math.sin(castProg * Math.PI) * 8;
+      castRot = -Math.sin(castProg * Math.PI) * 0.18;
+      castScaleX = -0.05;
+      castScaleY = 0.12;
+    } else if (castKind === 'volley') {
+      const kick = Math.sin(castProg * Math.PI * 6);
+      castOffsetX = -Math.abs(kick) * 7 * faceSign;
+      castRot = -kick * 0.16;
+      castScaleX = 0.08;
+      castScaleY = -0.05;
+    } else if (castKind === 'music_aura' || castKind === 'sky_call') {
+      castOffsetY = -Math.sin(castProg * Math.PI) * 16;
+      castRot = Math.sin(castProg * Math.PI * 3) * 0.1;
+      castScaleX = 0.08;
+      castScaleY = 0.12;
+    } else if (castKind === 'shield_fortress') {
+      const puff = Math.sin(castProg * Math.PI);
+      castOffsetY = -puff * 5;
+      castScaleX = puff * 0.2;
+      castScaleY = puff * 0.18;
+    }
+
+    const scaleX = (1 - breath * 0.022 + atkStretchX - moveSquash + castScaleX) * faceSign;
+    const scaleY = 1 + breath * 0.03 + atkSquashY + moveSquash + castScaleY;
     const drawSz = Math.round(58 * totalScale);
 
+    // Ground summoning rune / impact shockwave / musical aura matching skill type!
+    if (castKind) {
+      ctx.save();
+      const fxAlpha = Math.sin(castProg * Math.PI);
+      ctx.globalAlpha = fxAlpha * 0.85;
+      ctx.strokeStyle = def.accentColor;
+      ctx.shadowColor = def.accentColor;
+      ctx.shadowBlur = 14;
+      if (castKind === 'spin') {
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.ellipse(baseX, baseY - 12, drawSz * 0.65, drawSz * 0.26, 0, castRot, castRot + Math.PI * 1.4);
+        ctx.stroke();
+      } else if (castKind === 'sky_call' || castKind === 'music_aura') {
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(baseX, baseY + 3, drawSz * (0.42 + castProg * 0.35), drawSz * (0.16 + castProg * 0.14), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        if (castKind === 'music_aura') {
+          ctx.font = '800 13px "Be Vietnam Pro", sans-serif';
+          ctx.fillStyle = '#fef08a';
+          ctx.textAlign = 'center';
+          for (let n = 0; n < 3; n++) {
+            const na = opts.time * 6 + (n * Math.PI * 2) / 3;
+            ctx.fillText(n === 1 ? '♫' : '♪', baseX + Math.cos(na) * 26, baseY - 26 - castProg * 14 + Math.sin(na) * 7);
+          }
+        }
+      } else if (castKind === 'shield_fortress') {
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#67e8f9';
+        ctx.beginPath();
+        ctx.arc(baseX, baseY - 22, drawSz * (0.42 + castProg * 0.22), 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (castKind === 'leap_slam' && castProg > 0.65) {
+        const landT = (castProg - 0.65) / 0.35;
+        ctx.lineWidth = 3.5 * (1 - landT);
+        ctx.beginPath();
+        ctx.ellipse(baseX, baseY + 4, 14 + landT * 36, 6 + landT * 14, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Neon afterimage ghost for dash_slash assassins/duelists!
+    if (castKind === 'dash_slash' && castProg > 0.1 && castProg < 0.9) {
+      ctx.save();
+      ctx.globalAlpha = 0.38 * Math.sin(castProg * Math.PI);
+      ctx.translate(baseX - 14 * faceSign, baseY + 5 + castOffsetY * 0.5);
+      ctx.scale(scaleX, scaleY);
+      ctx.drawImage(chibiSprite, -drawSz / 2, -drawSz, drawSz, drawSz);
+      ctx.restore();
+    }
+
     ctx.translate(
-      baseX,
-      baseY + 5 + (isFloating || isScuttle || opts.isMoving || opts.isCelebrating ? idleBob : 0) + castLift
+      baseX + castOffsetX,
+      baseY + 5 + (isFloating || isScuttle || opts.isMoving || opts.isCelebrating ? idleBob : 0) + (castKind ? castOffsetY : castLift)
     );
-    ctx.rotate((atkTilt + hitTilt + moveTilt + danceTilt) * (opts.facing >= 0 ? 1 : -1));
+    ctx.rotate((atkTilt + hitTilt + moveTilt + danceTilt + castRot) * faceSign);
     ctx.scale(scaleX, scaleY);
 
     if (opts.castAnim > 0 || opts.stars === 3 || def.cost === 7 || isEpicBoss) {
       ctx.shadowColor = opts.castAnim > 0 ? def.accentColor : isEpicBoss ? def.accentColor : def.cost === 7 ? '#e879f9' : '#facc15';
-      ctx.shadowBlur = opts.castAnim > 0 ? 18 : isEpicBoss ? 14 : 10;
+      ctx.shadowBlur = opts.castAnim > 0 ? 20 : isEpicBoss ? 14 : 10;
     }
 
     ctx.drawImage(chibiSprite, -drawSz / 2, -drawSz, drawSz, drawSz);
+
+    // Forward muzzle / spell charge orb for beam_channel & volley casters!
+    if (castKind === 'beam_channel' || castKind === 'volley') {
+      ctx.save();
+      const flashR = castKind === 'beam_channel' ? 11 + Math.sin(castProg * Math.PI) * 9 : 8 + Math.abs(Math.sin(castProg * Math.PI * 6)) * 7;
+      const fg = ctx.createRadialGradient(drawSz * 0.34, -drawSz * 0.45, 1, drawSz * 0.34, -drawSz * 0.45, flashR);
+      fg.addColorStop(0, '#ffffff');
+      fg.addColorStop(0.45, def.accentColor);
+      fg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(drawSz * 0.34, -drawSz * 0.45, flashR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
     // Crisp weapon slash arc flash on attack swings!
     if (opts.attackAnim > 0.05) {

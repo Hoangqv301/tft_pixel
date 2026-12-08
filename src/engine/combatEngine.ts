@@ -1,5 +1,5 @@
 import { CHAMPIONS, PLAYABLE_CHAMPIONS } from '../data/champions';
-import { COMPONENT_IDS, ITEMS } from '../data/items';
+import { COMPLETED_ITEMS, COMPONENT_IDS, ITEMS } from '../data/items';
 import {
   ActiveTraitStatus,
   CombatUnit,
@@ -205,32 +205,68 @@ export class CombatSimulation {
       team === 'player' ? this.playerSpecial : undefined
     );
 
-    // === ITEM BONUSES ===
-    for (const itemId of items) {
+    // === AUTHENTIC TFT ITEM BONUSES (FLAT + % SCALING + THIEF'S GLOVES + ADAPTIVE HELM!) ===
+    const effectiveItems: ItemId[] = [...items];
+    if (effectiveItems.includes('thiefs_gloves')) {
+      const tgPool = COMPLETED_ITEMS.filter(
+        (it) => it.id !== 'thiefs_gloves' && !it.grantsTeamSize && !it.grantsTrait
+      );
+      if (tgPool.length >= 2) {
+        const idx1 = Math.floor(this.rng() * tgPool.length);
+        const idx2 = (idx1 + 1 + Math.floor(this.rng() * (tgPool.length - 1))) % tgPool.length;
+        effectiveItems.push(tgPool[idx1].id, tgPool[idx2].id);
+      }
+    }
+
+    const baseStarAd = ad;
+    let totalHpPct = 0;
+    let totalAdPct = 0;
+    let totalAsPct = 0;
+    let spellCritCount = 0;
+
+    for (const itemId of effectiveItems) {
       const item = ITEMS[itemId];
       if (!item) continue;
       const st = item.stats;
       if (st.hp) maxHp += st.hp;
+      if (st.hpPct) totalHpPct += st.hpPct;
       if (st.ad) ad += st.ad;
+      if (st.adPct) totalAdPct += st.adPct;
       if (st.ap) ap += st.ap;
-      if (st.as) attackSpeed *= 1 + st.as;
+      if (st.as) totalAsPct += st.as;
       if (st.armor) armor += st.armor;
       if (st.mr) mr += st.mr;
       if (st.mana) mana += st.mana;
       if (st.critChance) critChance += st.critChance;
       if (st.critDamage) critMult += st.critDamage;
       if (st.omnivamp) omnivamp += st.omnivamp;
+      if (st.dmgAmp) dmgAmp += st.dmgAmp;
+      if (st.dmgReduction) dmgReduction += st.dmgReduction;
       if (st.range) range += st.range;
 
-      if (itemId === 'infinity_edge' || itemId === 'jeweled_gauntlet') spellCrit = true;
+      if (itemId === 'infinity_edge' || itemId === 'jeweled_gauntlet') {
+        spellCrit = true;
+        spellCritCount += 1;
+      }
       if (itemId === 'blue_buff') maxMana = Math.max(20, maxMana - 10);
-      if (itemId === 'sterak') maxHp = Math.round(maxHp * 1.15);
       if (itemId === 'quicksilver') ccImmune = true;
-      if (itemId === 'deathblade') dmgAmp += 0.12;
-      if (itemId === 'red_buff') dmgAmp += 0.06;
+      if (itemId === 'adaptive_helm') {
+        const isFrontline = team === 'player' ? row <= 5 : row >= 2;
+        if (isFrontline) {
+          armor += 40;
+          mr += 40;
+        } else {
+          ap += 20;
+        }
+      }
+    }
+    if (totalHpPct > 0) maxHp = Math.round(maxHp * (1 + totalHpPct));
+    if (totalAdPct > 0) ad += Math.round(baseStarAd * totalAdPct);
+    if (totalAsPct > 0) attackSpeed *= 1 + totalAsPct;
+    if (spellCritCount >= 2) critMult += 0.15;
+
+    for (const itemId of effectiveItems) {
       if (itemId === 'crownguard') shield += Math.round(maxHp * 0.25);
-      if (itemId === 'steadfast_heart') dmgReduction += 0.14;
-      if (itemId === 'dragons_claw') omnivamp += 0.06;
     }
 
     // === SET 19 PATCH 19.1 ALL 50 OFFICIAL TRAITS (INCLUDING EMBLEMS!) ===
@@ -546,13 +582,14 @@ export class CombatSimulation {
     }
 
     const pos = hexToPixel(col, row, this.layout);
+    const clampedStartAS = Math.min(5.0, attackSpeed);
     return {
       uid,
       champId,
       name: def.name,
       team,
       stars,
-      items: [...items],
+      items: effectiveItems,
       traits: unitTraits,
       isMonster: def.isMonster,
       ccImmune,
@@ -571,7 +608,7 @@ export class CombatSimulation {
       ap,
       armor,
       mr,
-      attackSpeed: Math.min(4.2, attackSpeed),
+      attackSpeed: clampedStartAS,
       range,
       maxMana,
       mana: Math.min(maxMana, mana),
@@ -580,7 +617,7 @@ export class CombatSimulation {
       omnivamp,
       spellCrit,
       dmgAmp,
-      dmgReduction: Math.min(0.55, dmgReduction),
+      dmgReduction: Math.min(0.65, dmgReduction),
       alive: true,
       attackCooldown: 0.25 + this.rng() * 0.25,
       moveCooldown: 0,
@@ -589,9 +626,27 @@ export class CombatSimulation {
       castAnimTimer: 0,
       hitFlashTimer: 0,
       guinsooStacks: 0,
+      guinsooTimer: 0,
+      krakenStacks: 0,
       titanStacks: 0,
       archangelTimer: 0,
       sunfireTimer: 0,
+      warmogTimer: 0,
+      dragonClawTimer: 0,
+      adaptiveTimer: 0,
+      qssTimer: 0,
+      nashorTimer: 0,
+      nashorActive: false,
+      crownguardTriggered: false,
+      edgeOfNightUsed: false,
+      sterakUsed: false,
+      brambleCooldown: 0,
+      shredArmorTimer: 0,
+      shredMrTimer: 0,
+      baseAttackSpeed: clampedStartAS,
+      baseArmor: armor,
+      baseMr: mr,
+      gargoyleBonus: 0,
       burnTimer: 0,
       killStacks: 0,
       castCount: 0,
@@ -934,19 +989,135 @@ export class CombatSimulation {
         this.spawnFloatText(u.x, u.y - 30, 'K/DA ENCORE!', '#f0abfc', 0.85);
       }
 
-      // Archangel Staff stacking
-      if (u.items.includes('archangel')) {
-        u.archangelTimer += dt;
-        if (u.archangelTimer >= 4) {
-          u.archangelTimer = 0;
-          u.ap += 25;
-          this.spawnFloatText(u.x, u.y - 26, '+25 AP', '#60a5fa', 0.8);
+      // === AUTHENTIC TFT TIME-BASED & AURA ITEM PASSIVES (UPDATED LIVE IN COMBAT!) ===
+      // 1. Cuồng Đao Guinsoo: +7% stacking Attack Speed EVERY 1 SECOND (multiplies per Guinsoo equipped!)
+      const guinsooCount = u.items.filter((it) => it === 'guinsoo').length;
+      if (guinsooCount > 0) {
+        u.guinsooTimer += rawDt;
+        if (u.guinsooTimer >= 1.0) {
+          u.guinsooTimer -= 1.0;
+          u.guinsooStacks += guinsooCount;
+          const asGain = u.baseAttackSpeed * 0.07 * guinsooCount;
+          u.attackSpeed = Math.min(5.0, u.attackSpeed + asGain);
+          if (u.guinsooStacks % 3 === 0) {
+            this.spawnFloatText(u.x, u.y - 28, `🔥 +${u.guinsooStacks * 7}% AS`, '#fb923c', 0.72);
+          }
         }
       }
 
-      // Sunfire Cape burn
+      // 2. Quyền Trượng Thiên Thần (Archangel's Staff): +20 AP every 4 seconds (per copy!)
+      const archCount = u.items.filter((it) => it === 'archangel').length;
+      if (archCount > 0) {
+        u.archangelTimer += rawDt;
+        if (u.archangelTimer >= 4.0) {
+          u.archangelTimer -= 4.0;
+          const apGain = 20 * archCount;
+          u.ap += apGain;
+          this.spawnFloatText(u.x, u.y - 26, `+${apGain} SMPT`, '#60a5fa', 0.8);
+        }
+      }
+
+      // 3. Giáp Máu Warmog: Heal 2.5% Max HP every 1 second!
+      const warmogCount = u.items.filter((it) => it === 'warmog').length;
+      if (warmogCount > 0) {
+        u.warmogTimer += rawDt;
+        if (u.warmogTimer >= 1.0) {
+          u.warmogTimer -= 1.0;
+          const regen = Math.round(u.maxHp * 0.025 * warmogCount);
+          if (regen > 0 && u.hp < u.maxHp) this.healUnit(u, u, regen);
+        }
+      }
+
+      // 4. Vuốt Rồng (Dragon's Claw): Heal 3% Max HP every 2 seconds!
+      const dclawCount = u.items.filter((it) => it === 'dragons_claw').length;
+      if (dclawCount > 0) {
+        u.dragonClawTimer += rawDt;
+        if (u.dragonClawTimer >= 2.0) {
+          u.dragonClawTimer -= 2.0;
+          const regen = Math.round(u.maxHp * 0.03 * dclawCount);
+          if (regen > 0 && u.hp < u.maxHp) this.healUnit(u, u, regen);
+        }
+      }
+
+      // 5. Mũ Thích Nghi (Adaptive Helm): Backline grants +10 Mana every 3 seconds!
+      const adaptCount = u.items.filter((it) => it === 'adaptive_helm').length;
+      if (adaptCount > 0) {
+        const isBackline = u.team === 'player' ? u.row >= 6 : u.row <= 1;
+        if (isBackline) {
+          u.adaptiveTimer += rawDt;
+          if (u.adaptiveTimer >= 3.0) {
+            u.adaptiveTimer -= 3.0;
+            u.mana = Math.min(u.maxMana, u.mana + 10 * adaptCount);
+          }
+        }
+      }
+
+      // 6. Áo Choàng Thủy Ngân (Quicksilver): +4% AS every 2 seconds & CC immunity for first 15s!
+      const qssCount = u.items.filter((it) => it === 'quicksilver').length;
+      if (qssCount > 0) {
+        if (this.elapsed > 15 && u.champId !== 'baron_nashor' && u.titanStacks < 25) {
+          u.ccImmune = false;
+        }
+        u.qssTimer += rawDt;
+        if (u.qssTimer >= 2.0) {
+          u.qssTimer -= 2.0;
+          u.attackSpeed = Math.min(5.0, u.attackSpeed + u.baseAttackSpeed * 0.04 * qssCount);
+        }
+      }
+
+      // 7. Nanh Nashor (Nashor's Tooth) active 5s AS burst expiry
+      if (u.nashorActive) {
+        u.nashorTimer -= rawDt;
+        if (u.nashorTimer <= 0) {
+          u.nashorActive = false;
+          const nashorCount = u.items.filter((it) => it === 'rapid_firecannon').length;
+          u.attackSpeed = Math.max(0.4, u.attackSpeed - u.baseAttackSpeed * 0.45 * nashorCount);
+        }
+      }
+
+      // 8. Vương Miện Hoàng Gia (Crownguard): +35 AP when shield breaks or after 8s!
+      const crownCount = u.items.filter((it) => it === 'crownguard').length;
+      if (crownCount > 0 && !u.crownguardTriggered && (u.shield <= 0 || this.elapsed >= 8)) {
+        u.crownguardTriggered = true;
+        const apGain = 35 * crownCount;
+        u.ap += apGain;
+        this.spawnFloatText(u.x, u.y - 30, `👑 +${apGain} SMPT`, '#facc15', 0.85);
+      }
+
+      // 9. Thú Tượng Thạch Giáp (Gargoyle Stoneplate): +12 Armor & +12 MR per enemy targeting holder!
+      const gargCount = u.items.filter((it) => it === 'gargoyle').length;
+      if (gargCount > 0) {
+        const attackers = this.units.filter(
+          (e) => e.alive && e.team !== u.team && e.targetUid === u.uid
+        ).length;
+        const desiredBonus = attackers * 12 * gargCount;
+        if (desiredBonus !== u.gargoyleBonus) {
+          const delta = desiredBonus - u.gargoyleBonus;
+          u.gargoyleBonus = desiredBonus;
+          u.armor = Math.max(0, u.armor + delta);
+          u.mr = Math.max(0, u.mr + delta);
+        }
+      }
+
+      // 10. Evenshroud (-30% Armor aura) & Ionic Spark (-30% MR aura) & Shred timers
+      if (u.shredArmorTimer > 0) u.shredArmorTimer = Math.max(0, u.shredArmorTimer - rawDt);
+      if (u.shredMrTimer > 0) u.shredMrTimer = Math.max(0, u.shredMrTimer - rawDt);
+      if (u.brambleCooldown > 0) u.brambleCooldown = Math.max(0, u.brambleCooldown - rawDt);
+
+      if (u.items.includes('evenshroud')) {
+        for (const e of this.getEnemiesOf(u)) {
+          if (hexDistance(u, e) <= 2) e.shredArmorTimer = Math.max(e.shredArmorTimer, 0.5);
+        }
+      }
+      if (u.items.includes('ionic_spark_item')) {
+        for (const e of this.getEnemiesOf(u)) {
+          if (hexDistance(u, e) <= 2) e.shredMrTimer = Math.max(e.shredMrTimer, 0.5);
+        }
+      }
+
+      // 11. Sunfire Cape burn
       if (u.items.includes('sunfire_cape')) {
-        u.sunfireTimer += dt;
+        u.sunfireTimer += rawDt;
         if (u.sunfireTimer >= 2) {
           u.sunfireTimer = 0;
           const nearby = this.findNearestEnemy(u, 2);
@@ -1014,7 +1185,7 @@ export class CombatSimulation {
       if (dist <= u.range) {
         u.attackCooldown -= dt;
         if (u.attackCooldown <= 0) {
-          const effectiveAS = Math.min(4.5, u.attackSpeed * (1 + u.guinsooStacks * 0.06));
+          const effectiveAS = Math.min(5.0, Math.max(0.25, u.attackSpeed));
           u.attackCooldown = 1 / effectiveAS;
           this.performBasicAttack(u, target);
         }
@@ -1064,17 +1235,40 @@ export class CombatSimulation {
   private performBasicAttack(attacker: CombatUnit, target: CombatUnit) {
     attacker.attackAnimTimer = 0.22;
 
-    const manaGain = 10 + (attacker.items.includes('spear_of_shojin') ? 6 : 0);
+    const shojinCount = attacker.items.filter((it) => it === 'spear_of_shojin').length;
+    const manaGain = 10 + shojinCount * 6;
     attacker.mana = Math.min(attacker.maxMana, attacker.mana + manaGain);
 
-    if (attacker.items.includes('guinsoo')) attacker.guinsooStacks += 1;
-    if (attacker.items.includes('titan_resolve') && attacker.titanStacks < 25) {
+    // Thịnh Nộ Thủy Quái (Kraken's Fury): +4% base AD per attack up to 20 stacks (+30% AS at 20!)
+    const krakenCount = attacker.items.filter((it) => it === 'krakens_fury').length;
+    if (krakenCount > 0 && attacker.krakenStacks < 20) {
+      attacker.krakenStacks += 1;
+      const baseChamp = CHAMPIONS[attacker.champId];
+      const adMult = attacker.stars === 1 ? 1 : attacker.stars === 2 ? 1.65 : 2.8;
+      const adGain = Math.max(2, Math.round((baseChamp?.ad || 50) * adMult * 0.04 * krakenCount));
+      attacker.ad += adGain;
+      if (attacker.krakenStacks === 20) {
+        attacker.attackSpeed = Math.min(5.0, attacker.attackSpeed + attacker.baseAttackSpeed * 0.3 * krakenCount);
+        this.spawnFloatText(attacker.x, attacker.y - 34, '🔱 THỦY QUÁI TỐI ĐA!', '#22d3ee', 0.85);
+      }
+    }
+
+    // Quyền Năng Khổng Lồ (Titan's Resolve): +2% AD & +2 AP per stack up to 25 (+20 Armor/MR, +15% HP, Unstoppable!)
+    const titanCount = attacker.items.filter((it) => it === 'titan_resolve').length;
+    if (titanCount > 0 && attacker.titanStacks < 25) {
       attacker.titanStacks += 1;
-      attacker.ad += 2;
-      attacker.ap += 2;
+      const baseChamp = CHAMPIONS[attacker.champId];
+      const adMult = attacker.stars === 1 ? 1 : attacker.stars === 2 ? 1.65 : 2.8;
+      attacker.ad += Math.max(2, Math.round((baseChamp?.ad || 50) * adMult * 0.02 * titanCount));
+      attacker.ap += 2 * titanCount;
       if (attacker.titanStacks === 25) {
-        attacker.armor += 25;
-        attacker.mr += 25;
+        attacker.armor += 20 * titanCount;
+        attacker.mr += 20 * titanCount;
+        const hpBonus = Math.round(attacker.maxHp * 0.15);
+        attacker.maxHp += hpBonus;
+        attacker.hp += hpBonus;
+        attacker.ccImmune = true;
+        this.spawnFloatText(attacker.x, attacker.y - 34, '🦾 QUYỀN NĂNG 25!', '#fbbf24', 0.9);
       }
     }
 
@@ -1083,7 +1277,10 @@ export class CombatSimulation {
       const isCrit = this.rng() < attacker.critChance;
       let rawDmg = attacker.ad * (isCrit ? attacker.critMult : 1) * attacker.dmgAmp;
       if (attacker.ascended) rawDmg *= 1.48;
-      if (attacker.items.includes('giant_slayer') && target.maxHp >= 1200) rawDmg *= 1.25;
+      if (attacker.items.includes('giant_slayer') && target.maxHp >= 1400) rawDmg *= 1.25;
+      if (attacker.items.includes('guardbreaker') && target.shield > 0) rawDmg *= 1.25;
+      if (attacker.items.includes('last_whisper')) target.shredArmorTimer = Math.max(target.shredArmorTimer, 4.0);
+      if (attacker.items.includes('red_buff')) target.burnTimer = Math.max(target.burnTimer, 5.0);
       this.dealDamage(attacker, target, rawDmg, 'physical', isCrit);
 
       // Trickshot (Liên Xạ) ricochet bounce!
@@ -1107,15 +1304,22 @@ export class CombatSimulation {
       if (attacker.items.includes('statikk') && attacker.hitCounter % 3 === 0) {
         const chainTargets = this.getEnemiesOf(attacker)
           .sort((a, b) => hexDistance(target, a) - hexDistance(target, b))
-          .slice(0, 3);
+          .slice(0, 4);
         for (const ct of chainTargets) {
-          this.dealDamage(attacker, ct, 75 * (attacker.ap / 100), 'magic', false);
+          ct.shredMrTimer = Math.max(ct.shredMrTimer, 5.0);
+          this.dealDamage(attacker, ct, 85 * (attacker.ap / 100), 'magic', false);
           this.spawnEffect('beam', target.x, target.y, 8, '#67e8f9', 0.22, ct.x, ct.y);
         }
       }
 
-      if (target.alive && target.items.includes('bramble_vest')) {
-        this.dealDamage(target, attacker, 55, 'magic', false);
+      if (target.alive && target.items.includes('bramble_vest') && target.brambleCooldown <= 0) {
+        target.brambleCooldown = 2.0;
+        for (const near of this.getEnemiesOf(target)) {
+          if (hexDistance(target, near) <= 1) {
+            this.dealDamage(target, near, 95, 'magic', false);
+          }
+        }
+        this.spawnEffect('ring', target.x, target.y, 38, '#cbd5e1', 0.3);
       }
     };
 
@@ -1160,7 +1364,7 @@ export class CombatSimulation {
   private castAbility(caster: CombatUnit, target: CombatUnit) {
     const def = CHAMPIONS[caster.champId];
     caster.mana = 0;
-    caster.castAnimTimer = 0.45;
+    caster.castAnimTimer = 0.62;
     caster.castCount += 1;
     sfx.playCast();
 
@@ -1180,9 +1384,26 @@ export class CombatSimulation {
       caster.mana = Math.min(caster.maxMana, caster.mana + ([0, 10, 16, 24, 36][choreoLvl] || 10));
     }
 
-    // Blue Buff & Blue Battery mana refund
-    if (caster.items.includes('blue_buff')) {
-      caster.mana = Math.min(caster.maxMana, caster.mana + 15);
+    // Blue Buff & Blue Battery mana refund + Nashor's Tooth 5s +45% AS surge + Ionic Spark enemy zap!
+    const blueCount = caster.items.filter((it) => it === 'blue_buff').length;
+    if (blueCount > 0) {
+      caster.mana = Math.min(caster.maxMana, caster.mana + 15 * blueCount);
+    }
+    const nashorCount = caster.items.filter((it) => it === 'rapid_firecannon').length;
+    if (nashorCount > 0) {
+      if (!caster.nashorActive) {
+        caster.nashorActive = true;
+        caster.attackSpeed = Math.min(5.0, caster.attackSpeed + caster.baseAttackSpeed * 0.45 * nashorCount);
+      }
+      caster.nashorTimer = 5.0;
+    }
+    // Ionic Spark item: zap enemy caster within 2 hexes!
+    for (const sparkHolder of this.getEnemiesOf(caster)) {
+      if (sparkHolder.items.includes('ionic_spark_item') && hexDistance(sparkHolder, caster) <= 2) {
+        const zapDmg = Math.round(caster.maxMana * 1.6);
+        this.dealDamage(sparkHolder, caster, zapDmg, 'magic', false);
+        this.spawnEffect('beam', sparkHolder.x, sparkHolder.y - 10, 6, '#c084fc', 0.25, caster.x, caster.y - 10);
+      }
     }
     const casterAugs = caster.team === 'player' ? this.playerAugments : this.enemyAugments;
     if (casterAugs.has('blue_battery')) {
@@ -1229,8 +1450,13 @@ export class CombatSimulation {
     };
 
     const applySpellHit = (enemy: CombatUnit, val: number, dmgType: DamageType, isCrit: boolean) => {
-      this.dealDamage(caster, enemy, val, dmgType, isCrit);
-      if (caster.items.includes('morello') && enemy.alive) enemy.burnTimer = 4;
+      let boostedVal = val;
+      if (caster.items.includes('guardbreaker') && enemy.shield > 0) boostedVal *= 1.25;
+      if (caster.items.includes('last_whisper')) enemy.shredArmorTimer = Math.max(enemy.shredArmorTimer, 4.0);
+      this.dealDamage(caster, enemy, boostedVal, dmgType, isCrit);
+      if ((caster.items.includes('morello') || caster.items.includes('red_buff')) && enemy.alive) {
+        enemy.burnTimer = Math.max(enemy.burnTimer, 5.0);
+      }
     };
 
     const enemies = this.getEnemiesOf(caster);
@@ -2101,11 +2327,22 @@ export class CombatSimulation {
   ) {
     if (!target.alive) return;
 
-    let finalDmg = rawAmount * (1 - target.dmgReduction);
+    // Bramble Vest halves incoming crit bonus damage; Steadfast Heart reduces damage 16% above 50% HP (8% below)
+    let adjustedRaw = rawAmount;
+    if (isCrit && target.items.includes('bramble_vest')) {
+      adjustedRaw *= 0.8;
+    }
+    let effDR = target.dmgReduction;
+    if (target.items.includes('steadfast_heart') && target.hp <= target.maxHp * 0.5) {
+      effDR = Math.max(0, effDR - 0.08);
+    }
+    let finalDmg = adjustedRaw * (1 - Math.min(0.65, effDR));
     if (type === 'physical') {
-      finalDmg = finalDmg * (100 / (100 + Math.max(0, target.armor)));
+      const effArmor = target.shredArmorTimer > 0 ? target.armor * 0.7 : target.armor;
+      finalDmg = finalDmg * (100 / (100 + Math.max(0, effArmor)));
     } else if (type === 'magic') {
-      finalDmg = finalDmg * (100 / (100 + Math.max(0, target.mr)));
+      const effMr = target.shredMrTimer > 0 ? target.mr * 0.7 : target.mr;
+      finalDmg = finalDmg * (100 / (100 + Math.max(0, effMr)));
     }
     finalDmg = Math.max(1, Math.round(finalDmg));
 
@@ -2195,10 +2432,22 @@ export class CombatSimulation {
     target.hitFlashTimer = 0.14;
     target.mana = Math.min(target.maxMana, target.mana + Math.min(14, Math.max(3, Math.round(finalDmg / 28))));
 
-    if (target.items.includes('titan_resolve') && target.titanStacks < 25) {
+    const titanDefCount = target.items.filter((it) => it === 'titan_resolve').length;
+    if (titanDefCount > 0 && target.titanStacks < 25) {
       target.titanStacks += 1;
-      target.ad += 2;
-      target.ap += 2;
+      const baseChamp = CHAMPIONS[target.champId];
+      const adMult = target.stars === 1 ? 1 : target.stars === 2 ? 1.65 : 2.8;
+      target.ad += Math.max(2, Math.round((baseChamp?.ad || 50) * adMult * 0.02 * titanDefCount));
+      target.ap += 2 * titanDefCount;
+      if (target.titanStacks === 25) {
+        target.armor += 20 * titanDefCount;
+        target.mr += 20 * titanDefCount;
+        const hpBonus = Math.round(target.maxHp * 0.15);
+        target.maxHp += hpBonus;
+        target.hp += hpBonus;
+        target.ccImmune = true;
+        this.spawnFloatText(target.x, target.y - 34, '🦾 QUYỀN NĂNG 25!', '#fbbf24', 0.9);
+      }
     }
 
     // Synthwave (Garen): Below 35% HP grants a massive Shield proportional to total heal + shield received!
@@ -2249,12 +2498,39 @@ export class CombatSimulation {
     if (target.hp > 0 && target.hp <= target.maxHp * 0.42 && target.items.includes('bloodthirster') && !target.btShieldUsed) {
       target.btShieldUsed = true;
       target.shield += Math.round(target.maxHp * 0.25);
-      this.spawnEffect('shield', target.x, target.y, 26, '#ef4444', 0.4);
+      this.spawnEffect('shield', target.x, target.y, 28, '#ef4444', 0.45);
     }
-    if (target.hp > 0 && target.hp <= target.maxHp * 0.5 && target.items.includes('frozen_heart') && !target.frozenShieldUsed) {
+    if (
+      target.hp > 0 &&
+      target.hp <= target.maxHp * 0.45 &&
+      (target.items.includes('protectors_vow') || target.items.includes('frozen_heart')) &&
+      !target.frozenShieldUsed
+    ) {
       target.frozenShieldUsed = true;
-      target.shield += 250;
-      this.spawnEffect('shield', target.x, target.y, 26, '#38bdf8', 0.4);
+      target.shield += Math.round(target.maxHp * 0.25);
+      target.armor += 25;
+      target.mr += 25;
+      this.spawnEffect('shield', target.x, target.y, 30, '#38bdf8', 0.48);
+      this.spawnFloatText(target.x, target.y - 30, '🛡️ HỘ VỆ!', '#38bdf8', 0.82);
+    }
+    if (target.hp > 0 && target.hp <= target.maxHp * 0.6 && target.items.includes('edge_of_night') && !target.edgeOfNightUsed) {
+      target.edgeOfNightUsed = true;
+      target.shield += Math.round(target.maxHp * 0.22);
+      target.attackSpeed = Math.min(5.0, target.attackSpeed + target.baseAttackSpeed * 0.25);
+      for (const e of this.getEnemiesOf(target)) {
+        if (e.targetUid === target.uid) e.targetUid = null;
+      }
+      this.spawnEffect('shadow_cross', target.x, target.y, 32, '#818cf8', 0.45);
+      this.spawnFloatText(target.x, target.y - 30, '🌑 BÓNG TỐI!', '#a5b4fc', 0.85);
+    }
+    if (target.hp > 0 && target.hp <= target.maxHp * 0.6 && target.items.includes('sterak') && !target.sterakUsed) {
+      target.sterakUsed = true;
+      const bonusHp = Math.round(target.maxHp * 0.25);
+      target.maxHp += bonusHp;
+      target.hp += bonusHp;
+      target.ad = Math.round(target.ad * 1.3);
+      this.spawnEffect('starup', target.x, target.y, 34, '#ea580c', 0.5);
+      this.spawnFloatText(target.x, target.y - 32, '🥊 STERAK!', '#fb923c', 0.88);
     }
 
     if (attacker.alive && attacker.omnivamp > 0) {
@@ -2295,6 +2571,11 @@ export class CombatSimulation {
       this.spawnEffect('explosion', target.x, target.y, 28, '#94a3b8', 0.38);
 
       if (atkRec) atkRec.kills += 1;
+
+      // Blue Buff takedown damage amp!
+      if (attacker.alive && attacker.items.includes('blue_buff')) {
+        attacker.dmgAmp += 0.1;
+      }
 
       // Pentakill Lightbringer kill attack speed surge!
       const atkTraits = attacker.team === 'player' ? this.playerTraits : this.enemyTraits;

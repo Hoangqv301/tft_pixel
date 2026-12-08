@@ -29,17 +29,17 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   sword: {
     id: 'sword', name: 'Kiếm B.F.', shortName: 'Kiếm', isComponent: true,
     color: '#f59e0b', icon: '⚔️', riotIconFile: 'DA_Component_BFSword.png',
-    stats: { ad: 12 },
+    stats: { adPct: 0.12 },
   },
   bow: {
     id: 'bow', name: 'Cung Gỗ', shortName: 'Cung', isComponent: true,
     color: '#38bdf8', icon: '🏹', riotIconFile: 'DA_Component_RecurveBow.png',
-    stats: { as: 0.14 },
+    stats: { as: 0.12 },
   },
   rod: {
     id: 'rod', name: 'Gậy Quá Khổ', shortName: 'Gậy', isComponent: true,
     color: '#a855f7', icon: '🪄', riotIconFile: 'DA_Component_NeedlesslyLargeRod.png',
-    stats: { ap: 15 },
+    stats: { ap: 12 },
   },
   vest: {
     id: 'vest', name: 'Giáp Lưới', shortName: 'Giáp', isComponent: true,
@@ -102,222 +102,222 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     passive: 'Dùng lên tướng bất kỳ để tạo ngay 1 bản sao 1★ của tướng đó lên Hàng Chờ (tự nâng 2★/3★)!',
   },
 
-  // === 36 OFFICIAL STANDARD COMPLETED ITEMS ===
+  // === 36 OFFICIAL STANDARD COMPLETED ITEMS (Mobalytics / MetaTFT Accurate Stats & Passives!) ===
   deathblade: {
     id: 'deathblade', name: 'Kiếm Tử Thần', shortName: 'Kiếm TT', isComponent: false,
     recipe: ['sword', 'sword'], color: '#f59e0b', icon: '🗡️', riotIconFile: 'DA_Deathblade.png',
-    stats: { ad: 52 },
-    passive: 'Tăng thêm +12% Sát thương tổng hợp từ mọi đòn đánh và kỹ năng.',
+    stats: { adPct: 0.55, dmgAmp: 0.12 },
+    passive: 'Tăng +55% SMCK và +12% Khuếch Đại Sát Thương tổng hợp từ mọi đòn đánh & kỹ năng.',
   },
   giant_slayer: {
     id: 'giant_slayer', name: 'Diệt Khổng Lồ', shortName: 'Diệt KL', isComponent: false,
     recipe: ['sword', 'bow'], color: '#fbbf24', icon: '🔱', riotIconFile: 'DA_GiantSlayer.png',
-    stats: { ad: 25, as: 0.2 },
-    passive: 'Gây thêm +25% sát thương lên kẻ địch có trên 1200 máu tối đa.',
+    stats: { adPct: 0.25, ap: 25, as: 0.2 },
+    passive: 'Gây thêm +25% sát thương lên kẻ địch có từ 1400 Máu tối đa trở lên.',
   },
   hextech_gunblade: {
     id: 'hextech_gunblade', name: 'Kiếm Súng Hextech', shortName: 'Kiếm Súng', isComponent: false,
     recipe: ['sword', 'rod'], color: '#34d399', icon: '🔫', riotIconFile: 'DA_HextechGunblade.png',
-    stats: { ad: 20, ap: 25, omnivamp: 0.24 },
-    passive: 'Hồi máu tương đương 24% sát thương gây ra cho bản thân và đồng minh thấp máu.',
+    stats: { adPct: 0.2, ap: 25, omnivamp: 0.24 },
+    passive: 'Hồi máu tương đương 24% sát thương gây ra cho bản thân và đồng minh thấp máu nhất.',
   },
   edge_of_night: {
     id: 'edge_of_night', name: 'Áo Choàng Bóng Tối', shortName: 'Bóng Tối', isComponent: false,
     recipe: ['sword', 'vest'], color: '#818cf8', icon: '🌑', riotIconFile: 'DA_EdgeOfNight.png',
-    stats: { ad: 22, armor: 25, as: 0.15 },
-    passive: 'Khi tụt dưới 60% máu, nhận lá chắn 22% máu tối đa và tăng tốc đánh.',
+    stats: { adPct: 0.2, armor: 25, as: 0.15 },
+    passive: 'Khi tụt dưới 60% máu: xóa mục tiêu đang nhắm, nhận lá chắn 22% máu tối đa và +25% Tốc Đánh!',
   },
   sterak: {
     id: 'sterak', name: 'Móng Vuốt Sterak', shortName: 'Sterak', isComponent: false,
     recipe: ['sword', 'belt'], color: '#ea580c', icon: '🥊', riotIconFile: 'DA_SteraksGage.png',
-    stats: { ad: 24, hp: 280 },
-    passive: 'Tăng thêm 25% Máu tối đa và +20 SMCK khi còn 60% máu.',
+    stats: { adPct: 0.25, hp: 300 },
+    passive: 'Khi tụt dưới 60% máu: tăng +25% Máu tối đa (hồi tương ứng) và +30% SMCK suốt trận!',
   },
   spear_of_shojin: {
     id: 'spear_of_shojin', name: 'Ngọn Giáo Shojin', shortName: 'Shojin', isComponent: false,
     recipe: ['sword', 'tear'], color: '#38bdf8', icon: '⚡', riotIconFile: 'DA_SpearOfShojin.png',
-    stats: { ad: 20, ap: 15, mana: 20 },
-    passive: 'Mỗi đòn đánh thường hồi thêm +6 Năng Lượng.',
+    stats: { adPct: 0.2, ap: 20, mana: 20 },
+    passive: 'Mỗi đòn đánh thường hồi thêm +6 Năng Lượng (cộng dồn nhiều trang bị).',
   },
   bloodthirster: {
     id: 'bloodthirster', name: 'Huyết Kiếm', shortName: 'Huyết Kiếm', isComponent: false,
     recipe: ['sword', 'cloak'], color: '#dc2626', icon: '🩸', riotIconFile: 'DA_Bloodthirster.png',
-    stats: { ad: 22, mr: 24, omnivamp: 0.22 },
-    passive: 'Khi tụt dưới 40% máu, nhận lá chắn tương đương 25% máu tối đa.',
+    stats: { adPct: 0.2, ap: 20, mr: 25, omnivamp: 0.22 },
+    passive: '22% Hút Máu Toàn Phần. Khi tụt dưới 40% máu, nhận lá chắn bằng 25% máu tối đa!',
   },
   infinity_edge: {
     id: 'infinity_edge', name: 'Vô Cực Kiếm', shortName: 'Vô Cực', isComponent: false,
     recipe: ['sword', 'glove'], color: '#f59e0b', icon: '🗡️', riotIconFile: 'DA_InfinityEdge.png',
-    stats: { ad: 35, critChance: 0.35, critDamage: 0.3 },
-    passive: 'Kỹ năng có thể Chí Mạng và tăng mạnh sát thương chí mạng.',
+    stats: { adPct: 0.35, critChance: 0.35, critDamage: 0.25 },
+    passive: 'Kỹ năng có thể Chí Mạng! Nếu kỹ năng đã có thể Chí Mạng, cộng thêm +15% ST Chí Mạng.',
   },
   red_buff: {
     id: 'red_buff', name: 'Bùa Đỏ', shortName: 'Bùa Đỏ', isComponent: false,
     recipe: ['bow', 'bow'], color: '#ef4444', icon: '🔥', riotIconFile: 'DA_RedBuff.png',
-    stats: { as: 0.42 },
-    passive: 'Đòn đánh và kỹ năng thiêu đốt kẻ địch và tăng +6% sát thương.',
+    stats: { as: 0.42, dmgAmp: 0.08 },
+    passive: 'Đòn đánh và kỹ năng thiêu đốt kẻ địch trong 5 giây (giảm hồi máu) và tăng +8% Sát Thương.',
   },
   guinsoo: {
     id: 'guinsoo', name: 'Cuồng Đao Guinsoo', shortName: 'Cuồng Đao', isComponent: false,
     recipe: ['bow', 'rod'], color: '#f97316', icon: '🔥', riotIconFile: 'DA_GuinsoosRageblade.png',
-    stats: { as: 0.2, ap: 18 },
-    passive: 'Mỗi đòn đánh thường cộng dồn +5% Tốc Đánh vĩnh viễn trong giao tranh!',
+    stats: { as: 0.15, ap: 15 },
+    passive: 'Mỗi 1 giây trong giao tranh cộng dồn +7% Tốc Đánh vĩnh viễn (không giới hạn cộng dồn)!',
   },
   titan_resolve: {
     id: 'titan_resolve', name: 'Quyền Năng Khổng Lồ', shortName: 'Quyền Năng', isComponent: false,
     recipe: ['bow', 'vest'], color: '#fbbf24', icon: '🦾', riotIconFile: 'DA_TitansResolve.png',
-    stats: { as: 0.16, armor: 25 },
-    passive: 'Khi đánh hoặc nhận sát thương cộng dồn +2 SMCK & +2 SMPT (tối đa 25 cộng dồn).',
+    stats: { as: 0.15, armor: 25 },
+    passive: 'Khi đánh hoặc nhận ST cộng dồn +2% SMCK & +2 SMPT (tối đa 25). Đủ 25 tầng: +20 Giáp/KP, +15% Máu & Miễn Khống Chế!',
   },
   rapid_firecannon: {
     id: 'rapid_firecannon', name: 'Nanh Nashor', shortName: 'Nanh Nashor', isComponent: false,
     recipe: ['bow', 'belt'], color: '#a855f7', icon: '🦷', riotIconFile: 'DA_NashorsTooth.png',
-    stats: { as: 0.25, ap: 25, hp: 180 },
-    passive: 'Sau khi tung chiêu tăng mạnh Tốc Đánh trong 5 giây.',
+    stats: { as: 0.15, ap: 25, hp: 180 },
+    passive: 'Sau khi tung kỹ năng tăng ngay +45% Tốc Đánh trong 5 giây!',
   },
   statikk: {
     id: 'statikk', name: 'Dao Điện Statikk', shortName: 'Dao Điện', isComponent: false,
     recipe: ['bow', 'tear'], color: '#38bdf8', icon: '🌩️', riotIconFile: 'DA_StatikkShiv.png',
-    stats: { as: 0.22, ap: 15, mana: 15 },
-    passive: 'Mỗi đòn đánh thứ 3 phóng tia sét lan sang 3 kẻ địch gây sát thương phép.',
+    stats: { as: 0.22, ap: 18, mana: 15 },
+    passive: 'Mỗi đòn đánh thứ 3 phóng tia sét lan sang 4 kẻ địch gây ST phép và giảm 30% Kháng Phép trong 5s.',
   },
   krakens_fury: {
     id: 'krakens_fury', name: 'Thịnh Nộ Thủy Quái', shortName: 'Thủy Quái', isComponent: false,
     recipe: ['bow', 'cloak'], color: '#22d3ee', icon: '🔱', riotIconFile: 'DA_KrakensFury.png',
-    stats: { as: 0.25, mr: 24, ad: 18 },
-    passive: 'Đòn đánh cộng dồn sát thương vật lý chuẩn theo thời gian giao tranh.',
+    stats: { as: 0.2, mr: 20, adPct: 0.15 },
+    passive: 'Mỗi đòn đánh cộng dồn +4% SMCK (tối đa 20 tầng). Đủ 20 tầng nhận ngay +30% Tốc Đánh!',
   },
   last_whisper: {
     id: 'last_whisper', name: 'Cung Xanh', shortName: 'Cung Xanh', isComponent: false,
     recipe: ['bow', 'glove'], color: '#4ade80', icon: '🏹', riotIconFile: 'DA_LastWhisper.png',
-    stats: { ad: 18, as: 0.22, critChance: 0.2 },
-    passive: 'Đòn đánh giảm 30% Giáp kẻ địch, giúp sát thương vật lý xuyên thủng tuyến đầu.',
+    stats: { adPct: 0.2, as: 0.25, critChance: 0.2 },
+    passive: 'Đòn đánh và kỹ năng giảm 30% Giáp mục tiêu trong 4 giây.',
   },
   rabadon: {
     id: 'rabadon', name: 'Mũ Phù Thủy Rabadon', shortName: 'Mũ Phù Thủy', isComponent: false,
     recipe: ['rod', 'rod'], color: '#a855f7', icon: '🎩', riotIconFile: 'DA_RabadonsDeathcap.png',
-    stats: { ap: 65 },
-    passive: 'Khuếch đại cực đại Sức Mạnh Phép Thuật (+15% sát thương phép).',
+    stats: { ap: 55, dmgAmp: 0.18 },
+    passive: 'Cộng +55 SMPT và tăng +18% Khuếch Đại Sát Thương tổng hợp.',
   },
   crownguard: {
     id: 'crownguard', name: 'Vương Miện Hoàng Gia', shortName: 'Vương Miện', isComponent: false,
     recipe: ['rod', 'vest'], color: '#facc15', icon: '👑', riotIconFile: 'DA_Crownguard.png',
-    stats: { ap: 25, armor: 28, hp: 140 },
-    passive: 'Đầu giao tranh nhận lá chắn bằng 25% Máu tối đa; khi vỡ lá chắn nhận +35 SMPT.',
+    stats: { ap: 25, armor: 25, hp: 150 },
+    passive: 'Đầu trận nhận lá chắn 25% Máu tối đa; khi vỡ lá chắn hoặc sau 8 giây nhận thêm +35 SMPT!',
   },
   morello: {
     id: 'morello', name: 'Quỷ Thư Morello', shortName: 'Quỷ Thư', isComponent: false,
     recipe: ['rod', 'belt'], color: '#10b981', icon: '📖', riotIconFile: 'DA_Morellonomicon.png',
-    stats: { ap: 32, hp: 220, as: 0.1 },
-    passive: 'Kỹ năng thiêu đốt kẻ địch gây sát thương chuẩn theo thời gian.',
+    stats: { ap: 32, hp: 220, as: 0.15 },
+    passive: 'Kỹ năng thiêu đốt kẻ địch trong 5 giây gây sát thương chuẩn theo % Máu tối đa.',
   },
   archangel: {
     id: 'archangel', name: 'Quyền Trượng Thiên Thần', shortName: 'Thiên Thần', isComponent: false,
     recipe: ['rod', 'tear'], color: '#60a5fa', icon: '✨', riotIconFile: 'DA_ArchangelsStaff.png',
     stats: { ap: 25, mana: 20 },
-    passive: 'Mỗi 4 giây trong giao tranh cộng thêm +18 Sức Mạnh Phép Thuật!',
+    passive: 'Mỗi 4 giây trong giao tranh cộng dồn +20 Sức Mạnh Phép Thuật vĩnh viễn!',
   },
   ionic_spark_item: {
     id: 'ionic_spark_item', name: 'Nỏ Sét', shortName: 'Nỏ Sét', isComponent: false,
     recipe: ['rod', 'cloak'], color: '#c084fc', icon: '⚡', riotIconFile: 'DA_IonicSpark.png',
-    stats: { ap: 20, mr: 28, hp: 160 },
-    passive: 'Giảm 30% Kháng Phép kẻ địch xung quanh và giật sét khi chúng tung chiêu!',
+    stats: { ap: 20, mr: 30, hp: 180 },
+    passive: 'Giảm 30% Kháng Phép kẻ địch trong 2 ô và giật sét gây 160% Mana tối đa thành ST phép khi chúng tung chiêu!',
   },
   jeweled_gauntlet: {
     id: 'jeweled_gauntlet', name: 'Găng Bảo Thạch', shortName: 'Găng Bảo Thạch', isComponent: false,
     recipe: ['rod', 'glove'], color: '#c084fc', icon: '💎', riotIconFile: 'DA_JeweledGauntlet.png',
-    stats: { ap: 38, critChance: 0.35, critDamage: 0.3 },
-    passive: 'Kỹ năng phép thuật có thể Chí Mạng cực mạnh!',
+    stats: { ap: 38, critChance: 0.35, critDamage: 0.25 },
+    passive: 'Kỹ năng phép thuật có thể Chí Mạng cực mạnh (+25% ST Chí Mạng)!',
   },
   bramble_vest: {
     id: 'bramble_vest', name: 'Áo Choàng Gai', shortName: 'Giáp Gai', isComponent: false,
     recipe: ['vest', 'vest'], color: '#94a3b8', icon: '🦔', riotIconFile: 'DA_BrambleVest.png',
-    stats: { armor: 65, hp: 120 },
-    passive: 'Giảm sát thương chí mạng và phản sát thương phép xung quanh khi bị đánh.',
+    stats: { armor: 65, hpPct: 0.07 },
+    passive: 'Giảm 50% sát thương cộng thêm từ đòn Chí Mạng và mỗi 2 giây tỏa gai gây 95 ST phép xung quanh.',
   },
   sunfire_cape: {
     id: 'sunfire_cape', name: 'Áo Choàng Lửa', shortName: 'Giáp Lửa', isComponent: false,
     recipe: ['vest', 'belt'], color: '#f97316', icon: '☄️', riotIconFile: 'DA_SunfireCape.png',
-    stats: { armor: 28, hp: 300 },
-    passive: 'Mỗi 2 giây thiêu đốt 1 kẻ địch gần kề gây sát thương chuẩn.',
+    stats: { armor: 28, hp: 320 },
+    passive: 'Mỗi 2 giây thiêu đốt kẻ địch trong 2 ô gây sát thương chuẩn theo % Máu tối đa.',
   },
   protectors_vow: {
     id: 'protectors_vow', name: 'Lời Thề Hộ Vệ', shortName: 'Hộ Vệ', isComponent: false,
     recipe: ['vest', 'tear'], color: '#38bdf8', icon: '🛡️', riotIconFile: 'DA_ProtectorsVow.png',
-    stats: { armor: 28, mana: 30 },
-    passive: 'Khi tụt dưới 45% máu nhận lá chắn 25% máu tối đa và +25 Giáp & Kháng Phép.',
+    stats: { armor: 25, mana: 30 },
+    passive: 'Khi tụt dưới 45% máu nhận lá chắn 25% máu tối đa và +25 Giáp & +25 Kháng Phép!',
   },
   gargoyle: {
     id: 'gargoyle', name: 'Thú Tượng Thạch Giáp', shortName: 'Thạch Giáp', isComponent: false,
     recipe: ['vest', 'cloak'], color: '#cbd5e1', icon: '🗿', riotIconFile: 'DA_GargoyleStoneplate.png',
-    stats: { armor: 38, mr: 38, hp: 140 },
-    passive: 'Tăng mạnh Giáp & Kháng Phép cho mỗi kẻ địch đang nhắm vào bản thân.',
+    stats: { armor: 35, mr: 35, hp: 150 },
+    passive: 'Tăng +12 Giáp & +12 Kháng Phép cho mỗi kẻ địch đang nhắm đánh bản thân!',
   },
   steadfast_heart: {
     id: 'steadfast_heart', name: 'Trái Tim Kiên Định', shortName: 'Kiên Định', isComponent: false,
     recipe: ['vest', 'glove'], color: '#fb7185', icon: '💗', riotIconFile: 'DA_SteadfastHeart.png',
-    stats: { armor: 25, hp: 250, critChance: 0.2 },
-    passive: 'Giảm 15% mọi sát thương gánh chịu khi còn trên 50% máu.',
+    stats: { armor: 25, hp: 260, critChance: 0.2, dmgReduction: 0.16 },
+    passive: 'Giảm 16% mọi sát thương gánh chịu khi còn trên 50% máu (8% khi dưới 50%).',
   },
   warmog: {
     id: 'warmog', name: 'Giáp Máu Warmog', shortName: 'Giáp Máu', isComponent: false,
     recipe: ['belt', 'belt'], color: '#22c55e', icon: '💚', riotIconFile: 'DA_WarmogsArmor.png',
-    stats: { hp: 620 },
-    passive: 'Hồi 2.5% máu tối đa mỗi giây trong suốt giao tranh.',
+    stats: { hp: 600, hpPct: 0.12 },
+    passive: 'Tăng +600 Máu & +12% Máu tối đa. Hồi 2.5% Máu tối đa mỗi giây trong suốt giao tranh!',
   },
   redemption: {
     id: 'redemption', name: 'Dây Chuyền Chuộc Tội', shortName: 'Chuộc Tội', isComponent: false,
     recipe: ['belt', 'tear'], color: '#4ade80', icon: '💚', riotIconFile: 'DA_Redemption.png',
-    stats: { hp: 240, mana: 20 },
-    passive: 'Mỗi 5 giây hồi 15% máu đã mất cho toàn bộ đồng minh xung quanh.',
+    stats: { hp: 260, mana: 20 },
+    passive: 'Mỗi 5 giây hồi 16% máu đã mất cho toàn bộ đồng minh trong 2 ô!',
   },
   evenshroud: {
     id: 'evenshroud', name: 'Giáp Vai Nguyệt Thần', shortName: 'Nguyệt Thần', isComponent: false,
     recipe: ['belt', 'cloak'], color: '#818cf8', icon: '🌙', riotIconFile: 'DA_Evenshroud.png',
-    stats: { hp: 260, mr: 28 },
-    passive: 'Giảm 30% Giáp kẻ địch gần kề và nhận +25 Giáp/KP đầu trận.',
+    stats: { hp: 280, mr: 25, armor: 25 },
+    passive: 'Giảm 30% Giáp kẻ địch trong 2 ô và nhận thêm +25 Giáp/Kháng Phép đầu trận!',
   },
   guardbreaker: {
     id: 'guardbreaker', name: 'Chùy Xuyên Phá', shortName: 'Xuyên Phá', isComponent: false,
     recipe: ['belt', 'glove'], color: '#facc15', icon: '🔨', riotIconFile: 'DA_Guardbreaker.png',
-    stats: { hp: 220, ap: 18, ad: 18, critChance: 0.22 },
-    passive: 'Gây thêm +25% sát thương khi đánh trúng kẻ địch có lá chắn.',
+    stats: { hp: 220, as: 0.2, ap: 20, adPct: 0.2, critChance: 0.2 },
+    passive: 'Gây thêm +25% sát thương lên mục tiêu đang có lá chắn!',
   },
   blue_buff: {
     id: 'blue_buff', name: 'Bùa Xanh', shortName: 'Bùa Xanh', isComponent: false,
     recipe: ['tear', 'tear'], color: '#2563eb', icon: '🔮', riotIconFile: 'DA_BlueBuff.png',
-    stats: { mana: 45, ap: 18, ad: 15 },
-    passive: 'Hồi ngay 20 Năng Lượng sau mỗi lần tung kỹ năng!',
+    stats: { mana: 40, ap: 20, adPct: 0.2 },
+    passive: 'Giảm 10 Mana tối đa, hồi ngay +15 Mana sau khi tung chiêu & tăng +10% ST khi tham gia hạ gục!',
   },
   adaptive_helm: {
     id: 'adaptive_helm', name: 'Mũ Thích Nghi', shortName: 'Thích Nghi', isComponent: false,
     recipe: ['tear', 'cloak'], color: '#38bdf8', icon: '🪖', riotIconFile: 'DA_AdaptiveHelm.png',
-    stats: { mana: 20, mr: 28, ap: 20 },
-    passive: 'Hồi thêm 10 Năng Lượng mỗi 3 giây và tăng +20 Giáp/KP.',
+    stats: { mana: 20, mr: 25, ap: 20 },
+    passive: 'Hàng trên: +40 Giáp & +40 Kháng Phép. Hàng sau: +20 SMPT & hồi +10 Mana mỗi 3 giây!',
   },
   hand_of_justice: {
     id: 'hand_of_justice', name: 'Bàn Tay Công Lý', shortName: 'Công Lý', isComponent: false,
     recipe: ['tear', 'glove'], color: '#fbbf24', icon: '✋', riotIconFile: 'DA_HandOfJustice.png',
-    stats: { mana: 15, critChance: 0.2, ad: 18, ap: 20, omnivamp: 0.18 },
-    passive: 'Tăng cả sát thương lẫn 18% Hút Máu Toàn Phần cực linh hoạt!',
+    stats: { mana: 15, critChance: 0.2, adPct: 0.22, ap: 22, omnivamp: 0.18 },
+    passive: 'Tăng mạnh cả SMCK, SMPT lẫn 18% Hút Máu Toàn Phần cực linh hoạt!',
   },
   dragons_claw: {
     id: 'dragons_claw', name: 'Vuốt Rồng', shortName: 'Vuốt Rồng', isComponent: false,
     recipe: ['cloak', 'cloak'], color: '#22d3ee', icon: '🐉', riotIconFile: 'DA_DragonsClaw.png',
-    stats: { mr: 70, hp: 160 },
-    passive: 'Hồi 4% Máu tối đa mỗi 2 giây và giảm mạnh sát thương phép.',
+    stats: { mr: 75, hpPct: 0.09 },
+    passive: 'Tăng +75 Kháng Phép & +9% Máu tối đa. Mỗi 2 giây hồi 3% Máu tối đa!',
   },
   quicksilver: {
     id: 'quicksilver', name: 'Áo Choàng Thủy Ngân', shortName: 'Thủy Ngân', isComponent: false,
     recipe: ['cloak', 'glove'], color: '#e2e8f0', icon: '🌪️', riotIconFile: 'DA_Quicksilver.png',
-    stats: { mr: 24, as: 0.3, critChance: 0.2 },
-    passive: 'Miễn nhiễm khống chế 15 giây đầu giao tranh và tăng Tốc Đánh.',
+    stats: { mr: 25, as: 0.3, critChance: 0.2 },
+    passive: 'Miễn nhiễm khống chế 15 giây đầu và cộng thêm +4% Tốc Đánh mỗi 2 giây!',
   },
   thiefs_gloves: {
     id: 'thiefs_gloves', name: 'Găng Đạo Tặc', shortName: 'Đạo Tặc', isComponent: false,
     recipe: ['glove', 'glove'], color: '#ec4899', icon: '🧤', riotIconFile: 'DA_ThiefsGloves.png',
-    stats: { hp: 220, ad: 25, ap: 25, as: 0.2, critChance: 0.35 },
-    passive: 'Cộng chỉ số hỗn hợp cực khủng tương đương 2 trang bị ngẫu nhiên mỗi vòng!',
+    stats: { hp: 200, critChance: 0.25 },
+    passive: 'Đầu mỗi giao tranh tự động trang bị thêm 2 trang bị hoàn chỉnh ngẫu nhiên cực mạnh!',
   },
   // Legacy alias kept for compatibility with existing saves/references
   frozen_heart: {
@@ -618,15 +618,19 @@ export function formatItemStatsList(itemId: ItemId): string[] {
   const out: string[] = [];
   const s = def.stats;
   if (s.ad) out.push(`+${s.ad} SMCK`);
+  if (s.adPct) out.push(`+${Math.round(s.adPct * 100)}% SMCK`);
   if (s.ap) out.push(`+${s.ap} SMPT`);
   if (s.as) out.push(`+${Math.round(s.as * 100)}% Tốc Đánh`);
   if (s.hp) out.push(`+${s.hp} Máu`);
+  if (s.hpPct) out.push(`+${Math.round(s.hpPct * 100)}% Máu Tối Đa`);
   if (s.armor) out.push(`+${s.armor} Giáp`);
   if (s.mr) out.push(`+${s.mr} Kháng Phép`);
   if (s.mana) out.push(`+${s.mana} Mana`);
   if (s.critChance) out.push(`+${Math.round(s.critChance * 100)}% Chí Mạng`);
   if (s.critDamage) out.push(`+${Math.round(s.critDamage * 100)}% ST Chí Mạng`);
   if (s.omnivamp) out.push(`+${Math.round(s.omnivamp * 100)}% Hút Máu`);
+  if (s.dmgAmp) out.push(`+${Math.round(s.dmgAmp * 100)}% Khuếch Đại ST`);
+  if (s.dmgReduction) out.push(`-${Math.round(s.dmgReduction * 100)}% ST Nhận`);
   if (s.range) out.push(`+${s.range} Tầm Đánh`);
   return out;
 }

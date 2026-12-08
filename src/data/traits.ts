@@ -49,7 +49,7 @@ export const TACTICIANS: Record<TacticianId, TacticianDef> = {
     primaryColor: '#f9a8d4',
     accentColor: '#fde047',
     finisherName: 'CÚ LĂN NGỌT NGÀO',
-    finisherStyle: 'fox_star',
+    finisherStyle: 'mochi_roll',
   },
   poggles: {
     id: 'poggles',
@@ -59,7 +59,7 @@ export const TACTICIANS: Record<TacticianId, TacticianDef> = {
     primaryColor: '#2dd4bf',
     accentColor: '#c084fc',
     finisherName: 'BONG BÓNG SIÊU THANH',
-    finisherStyle: 'drum_quake',
+    finisherStyle: 'sonic_bubbles',
   },
   poro: {
     id: 'poro',
@@ -69,7 +69,7 @@ export const TACTICIANS: Record<TacticianId, TacticianDef> = {
     primaryColor: '#e2e8f0',
     accentColor: '#facc15',
     finisherName: 'ĐẠI PHÁO PORO',
-    finisherStyle: 'gold_slash',
+    finisherStyle: 'poro_barrage',
   },
   chibi_yasuo: {
     id: 'chibi_yasuo',
@@ -79,7 +79,7 @@ export const TACTICIANS: Record<TacticianId, TacticianDef> = {
     primaryColor: '#06b6d4',
     accentColor: '#38bdf8',
     finisherName: 'TRĂN TRỐI NEON',
-    finisherStyle: 'storm_bolt',
+    finisherStyle: 'neon_tempest',
   },
   chibi_jinx: {
     id: 'chibi_jinx',
@@ -89,7 +89,7 @@ export const TACTICIANS: Record<TacticianId, TacticianDef> = {
     primaryColor: '#ec4899',
     accentColor: '#38bdf8',
     finisherName: 'TÊN LỬA ĐẠN ĐẠO SIÊU KHỦNG',
-    finisherStyle: 'drum_quake',
+    finisherStyle: 'mega_rocket',
   },
 };
 

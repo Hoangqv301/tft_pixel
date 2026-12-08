@@ -22,12 +22,12 @@ import { drawPixelUnit } from '../engine/pixelSprites';
 import {
   getLoadedChampionImage,
   getLoadedItemImage,
-  getTacticianPortraitSrc,
 } from '../engine/portraitGenerator';
 import { drawPixelProjectile, drawPixelSpellVfx } from '../engine/spellVfx';
 import { getBoardUsedSlots } from '../engine/traitsEngine';
 import { ArenaId, BoomVfxEvent, FinisherEvent, ItemId, LootOrb, OwnedUnit, RoundPhase, TacticianId } from '../types/game';
 import { ItemPixelIcon } from './ItemPixelIcon';
+import { FinisherOverlay } from './FinisherOverlay';
 
 const COST_BORDER_COLORS: Record<number, string> = {
   1: '#94a3b8',
@@ -95,6 +95,7 @@ interface ArenaCanvasProps {
   onCollectOrb: (orbId: string) => void;
   onSellUnit: (uid: string) => void;
   onInspectEnemy?: (enemy: {
+    uid?: string;
     champId: string;
     stars: 1 | 2 | 3;
     items: ItemId[];
@@ -323,6 +324,7 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
 
   const findUnitAtPos = (px: number, py: number): OwnedUnit | null => {
     const layout = layoutRef.current;
+    // 1. Always check player bench slots first
     const benchSlot = pixelToBenchSlot(px, py, layout);
     if (benchSlot !== null) {
       return (
@@ -330,6 +332,40 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
         null
       );
     }
+
+    // 2. During live Combat / Round End: hit-test REAL moving Chibi coordinates (u.x, u.y) anywhere on the arena!
+    const sim = combatSimRef.current;
+    if ((phase === 'combat' || phase === 'round_end') && sim) {
+      let bestOwned: OwnedUnit | null = null;
+      let bestDist = 38;
+      for (const cu of sim.units) {
+        if (!cu.alive || cu.team !== 'player') continue;
+        const d = Math.hypot(px - cu.x, py - (cu.y - 16));
+        if (d <= bestDist) {
+          const match = ownedUnits.find((u) => u.uid === cu.uid);
+          if (match) {
+            bestDist = d;
+            bestOwned = match;
+          }
+        }
+      }
+      if (bestOwned) return bestOwned;
+    }
+
+    // 3. Prep / Non-combat: check sprite proximity around every player board unit (body + head!), then exact hex!
+    let nearestPrep: OwnedUnit | null = null;
+    let nearestPrepDist = 34;
+    for (const u of ownedUnits) {
+      if (u.location.type !== 'board') continue;
+      const pos = hexToPixel(u.location.col, u.location.row, layout);
+      const d = Math.hypot(px - pos.x, py - (pos.y - 16));
+      if (d <= nearestPrepDist) {
+        nearestPrepDist = d;
+        nearestPrep = u;
+      }
+    }
+    if (nearestPrep) return nearestPrep;
+
     const hex = pixelToHex(px, py, layout);
     if (hex && hex.row >= 4) {
       return (
@@ -422,12 +458,20 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
     if (onInspectEnemy) {
       const sim = combatSimRef.current;
       if ((phase === 'combat' || phase === 'round_end') && sim) {
-        const hitEnemy = sim.units.find(
-          (u) => u.alive && u.team === 'enemy' && Math.hypot(x - u.x, y - (u.y - 14)) <= 32
-        );
+        let hitEnemy: (typeof sim.units)[number] | null = null;
+        let bestEnemyDist = 38;
+        for (const u of sim.units) {
+          if (!u.alive || u.team !== 'enemy') continue;
+          const d = Math.hypot(x - u.x, y - (u.y - 16));
+          if (d <= bestEnemyDist) {
+            bestEnemyDist = d;
+            hitEnemy = u;
+          }
+        }
         if (hitEnemy) {
           onSelectUnit(null);
           onInspectEnemy({
+            uid: hitEnemy.uid,
             champId: hitEnemy.champId,
             stars: hitEnemy.stars,
             items: [...hitEnemy.items],
@@ -436,19 +480,31 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
           return;
         }
       } else {
-        const hex = pixelToHex(x, y, layoutRef.current);
-        if (hex && hex.row < 4) {
-          const hitPreview = enemyPreview.find((e) => e.col === hex.col && e.row === hex.row);
-          if (hitPreview) {
-            onSelectUnit(null);
-            onInspectEnemy({
-              champId: hitPreview.champId,
-              stars: hitPreview.stars,
-              items: [...hitPreview.items],
-              name: enemyName,
-            });
-            return;
+        let hitPreview: (typeof enemyPreview)[number] | null = null;
+        let bestPrevDist = 34;
+        for (const ep of enemyPreview) {
+          const pos = hexToPixel(ep.col, ep.row, layoutRef.current);
+          const d = Math.hypot(x - pos.x, y - (pos.y - 16));
+          if (d <= bestPrevDist) {
+            bestPrevDist = d;
+            hitPreview = ep;
           }
+        }
+        if (!hitPreview) {
+          const hex = pixelToHex(x, y, layoutRef.current);
+          if (hex && hex.row < 4) {
+            hitPreview = enemyPreview.find((e) => e.col === hex.col && e.row === hex.row) || null;
+          }
+        }
+        if (hitPreview) {
+          onSelectUnit(null);
+          onInspectEnemy({
+            champId: hitPreview.champId,
+            stars: hitPreview.stars,
+            items: [...hitPreview.items],
+            name: enemyName,
+          });
+          return;
         }
       }
 
@@ -2028,66 +2084,8 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
         </div>
       )}
 
-      {/* DRAMATIC HD TACTICIAN FINISHER CUTSCENE OVERLAY! */}
-      {finisherEvent && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: `radial-gradient(circle, ${finisherEvent.tactician.accentColor}44 0%, rgba(5,8,16,0.92) 78%)`,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 30,
-            pointerEvents: 'none',
-          }}
-        >
-          <img
-            src={getTacticianPortraitSrc(finisherEvent.tactician.id)}
-            alt={finisherEvent.tactician.name}
-            style={{
-              width: 112,
-              height: 112,
-              borderRadius: '50%',
-              objectFit: 'cover',
-              border: `3.5px solid ${finisherEvent.tactician.accentColor}`,
-              boxShadow: `0 0 32px ${finisherEvent.tactician.accentColor}`,
-              marginBottom: 12,
-            }}
-          />
-          <div style={{ fontSize: 12, fontWeight: 800, color: '#f8fafc', letterSpacing: 3, marginBottom: 6 }}>
-            {finisherEvent.tactician.name.toUpperCase()} · KẾT LIỄU!
-          </div>
-          <div
-            style={{
-              fontSize: 26,
-              fontWeight: 800,
-              color: finisherEvent.tactician.accentColor,
-              textShadow: '0 4px 18px rgba(0,0,0,0.85)',
-              marginBottom: 10,
-              textAlign: 'center',
-            }}
-          >
-            ⚡ {finisherEvent.tactician.finisherName} ⚡
-          </div>
-          <div
-            style={{
-              padding: '8px 20px',
-              background: 'rgba(15, 23, 42, 0.92)',
-              border: `2px solid ${finisherEvent.tactician.accentColor}`,
-              borderRadius: 10,
-              fontSize: 14,
-              fontWeight: 700,
-              color: '#fef08a',
-            }}
-          >
-            {finisherEvent.isVictoryFinal
-              ? '🏆 QUÉT SẠCH SÂN KHẤU — TOP #1 NHẠC HỘI MUÔN MÀU!'
-              : `💥 ${finisherEvent.victimName} ĐÃ BỊ LOẠI KHỎI CUỘC CHƠI!`}
-          </div>
-        </div>
-      )}
+      {/* DRAMATIC 60 FPS ANIMATED CANVAS FINISHER CUTSCENE (9 UNIQUE FINISHERS MATCHING EVERY TACTICIAN NAME!) */}
+      {finisherEvent && <FinisherOverlay event={finisherEvent} />}
     </div>
   );
 };

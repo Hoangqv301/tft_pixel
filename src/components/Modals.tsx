@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Eye, Lock, RefreshCw, Sparkles, Trash2, Trophy, Unlock, X } from 'lucide-react';
 import { CHAMPIONS, PLAYABLE_CHAMPIONS, UNLOCKABLE_CHAMPIONS } from '../data/champions';
 import { ARENA_LIST, ARENAS, BOOM_LIST } from '../data/cosmetics';
@@ -11,7 +11,19 @@ import {
   getChampionSplashSrc,
   getTacticianPortraitSrc,
 } from '../engine/portraitGenerator';
-import { ActiveTraitStatus, ArenaId, AugmentDef, BoomId, ItemId, OwnedUnit, TacticianId, TraitId } from '../types/game';
+import { computeUnitStatBreakdown, StatLine } from '../engine/unitStats';
+import {
+  ActiveTraitStatus,
+  ArenaId,
+  AugmentDef,
+  BoomId,
+  CombatUnit,
+  ItemId,
+  OwnedUnit,
+  SpecialTraitState,
+  TacticianId,
+  TraitId,
+} from '../types/game';
 import { ItemPixelIcon } from './ItemPixelIcon';
 
 /* ================= TITLE SCREEN ================= */
@@ -614,9 +626,98 @@ interface UnitInspectorProps {
   isEnemy?: boolean;
   enemyLabel?: string;
   activeTraits?: ActiveTraitStatus[];
+  specialTraits?: SpecialTraitState;
+  playerLevel?: number;
+  liveUnit?: CombatUnit | null;
+  ownedBoardChampIds?: Set<string>;
+  unlockedIds?: Set<string>;
   onSell: (uid: string) => void;
   onClose: () => void;
 }
+
+type InspectorStatKey =
+  | 'maxHp'
+  | 'ad'
+  | 'ap'
+  | 'armor'
+  | 'mr'
+  | 'attackSpeed'
+  | 'critChance'
+  | 'omnivamp'
+  | 'range';
+
+const STAT_META: Record<
+  InspectorStatKey,
+  { label: string; icon: string; color: string; unitSuffix?: string; desc: string }
+> = {
+  maxHp: {
+    label: 'Máu Tối Đa',
+    icon: '❤️',
+    color: '#4ade80',
+    desc: 'Lượng máu tối đa của tướng. Tướng 2★ tăng x1.8, 3★ tăng x3.2 máu gốc và cộng dồn máu từ trang bị / Tộc Hệ.',
+  },
+  ad: {
+    label: 'Sức Mạnh Công Kích (SMCK)',
+    icon: '⚔️',
+    color: '#fb923c',
+    desc: 'Sát thương cơ bản của mỗi đòn đánh thường và các kỹ năng tỷ lệ theo Vật Lý.',
+  },
+  ap: {
+    label: 'Sức Mạnh Phép Thuật (SMPT)',
+    icon: '🔮',
+    color: '#c084fc',
+    unitSuffix: '%',
+    desc: 'Khuếch đại sát thương phép, lá chắn và hồi máu từ kỹ năng (mặc định 100% = x1.0).',
+  },
+  armor: {
+    label: 'Giáp (Kháng Vật Lý)',
+    icon: '🛡️',
+    color: '#fbbf24',
+    desc: 'Giảm sát thương vật lý nhận vào theo công thức: ST nhận = 100 / (100 + Giáp).',
+  },
+  mr: {
+    label: 'Kháng Phép',
+    icon: '💠',
+    color: '#38bdf8',
+    desc: 'Giảm sát thương phép thuật nhận vào theo công thức: ST nhận = 100 / (100 + Kháng Phép).',
+  },
+  attackSpeed: {
+    label: 'Tốc Độ Đánh',
+    icon: '⚡',
+    color: '#fde047',
+    unitSuffix: '/s',
+    desc: 'Số đòn đánh thường mỗi giây (tối đa 5.0/s). Cuồng Đao Guinsoo cộng dồn +7% Tốc Đánh mỗi giây trong giao tranh!',
+  },
+  critChance: {
+    label: 'Tỉ Lệ Chí Mạng',
+    icon: '🎯',
+    color: '#f472b6',
+    unitSuffix: '%',
+    desc: 'Xác suất đòn đánh (và kỹ năng khi có Vô Cực Kiếm / Găng Bảo Thạch) gây sát thương chí mạng.',
+  },
+  omnivamp: {
+    label: 'Hút Máu Toàn Phần',
+    icon: '🩸',
+    color: '#f87171',
+    unitSuffix: '%',
+    desc: 'Hồi lại máu dựa trên % tổng sát thương vật lý, phép và chuẩn gây ra.',
+  },
+  range: {
+    label: 'Tầm Đánh & Khuếch Đại ST',
+    icon: '🏹',
+    color: '#94a3b8',
+    desc: 'Số ô lục giác tầm đánh thường (1 = Cận chiến, 4+ = Đánh xa).',
+  },
+};
+
+const INSPECTOR_COST_BORDER: Record<number, string> = {
+  1: '#94a3b8',
+  2: '#34d399',
+  3: '#38bdf8',
+  4: '#c084fc',
+  5: '#facc15',
+  7: '#f472b6',
+};
 
 export const UnitInspector: React.FC<UnitInspectorProps> = ({
   unit,
@@ -624,38 +725,100 @@ export const UnitInspector: React.FC<UnitInspectorProps> = ({
   isEnemy = false,
   enemyLabel,
   activeTraits = [],
+  specialTraits,
+  playerLevel = 5,
+  liveUnit = null,
+  ownedBoardChampIds = new Set(),
+  unlockedIds = new Set(),
   onSell,
   onClose,
 }) => {
-  const [hoveredTraitId, setHoveredTraitId] = useState<TraitId | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const [activeTraitId, setActiveTraitId] = useState<TraitId | null>(null);
+  const [pinnedTraitId, setPinnedTraitId] = useState<TraitId | null>(null);
   const [hoveredItemId, setHoveredItemId] = useState<ItemId | null>(null);
+  const [activeStatKey, setActiveStatKey] = useState<InspectorStatKey | null>(null);
+  const [pinnedStatKey, setPinnedStatKey] = useState<InspectorStatKey | null>(null);
+
+  // Click anywhere outside UnitInspector closes it cleanly (canvas clicks handle switching/closing directly!)
+  useEffect(() => {
+    const handleOutsideMouseDown = (ev: MouseEvent) => {
+      const target = ev.target as HTMLElement | null;
+      if (!target) return;
+      if (cardRef.current && cardRef.current.contains(target)) return;
+      if (target.tagName.toLowerCase() === 'canvas') return;
+      onClose();
+    };
+    window.addEventListener('mousedown', handleOutsideMouseDown);
+    return () => window.removeEventListener('mousedown', handleOutsideMouseDown);
+  }, [onClose]);
+
+  // Reset sub-popups when switching to another unit
+  useEffect(() => {
+    setActiveTraitId(null);
+    setPinnedTraitId(null);
+    setHoveredItemId(null);
+    setActiveStatKey(null);
+    setPinnedStatKey(null);
+  }, [unit.uid, unit.champId]);
 
   const def = CHAMPIONS[unit.champId];
   if (!def) return null;
 
-  const hpMult = unit.stars === 1 ? 1 : unit.stars === 2 ? 1.8 : 3.2;
-  const adMult = unit.stars === 1 ? 1 : unit.stars === 2 ? 1.65 : 2.8;
   const sellVal = getSellValue(def.cost, unit.stars);
   const activeTraitMap = new Map(activeTraits.map((t) => [t.trait.id, t]));
+  const stats = computeUnitStatBreakdown({
+    champId: unit.champId,
+    stars: unit.stars,
+    items: unit.items,
+    activeTraits: isEnemy ? [] : activeTraits,
+    specialTraits: isEnemy ? undefined : specialTraits,
+    playerLevel,
+    liveUnit,
+  });
+
+  const shownTraitId = pinnedTraitId || activeTraitId;
+  const shownStatKey = pinnedStatKey || activeStatKey;
+
+  const formatStatVal = (key: InspectorStatKey, val: number) => {
+    if (key === 'attackSpeed') return val.toFixed(2);
+    return `${Math.round(val)}`;
+  };
+
+  const statCells: Array<{ key: InspectorStatKey; line: StatLine }> = stats
+    ? [
+        { key: 'maxHp', line: stats.maxHp },
+        { key: 'ad', line: stats.ad },
+        { key: 'ap', line: stats.ap },
+        { key: 'armor', line: stats.armor },
+        { key: 'mr', line: stats.mr },
+        { key: 'attackSpeed', line: stats.attackSpeed },
+        { key: 'critChance', line: stats.critChance },
+        { key: 'omnivamp', line: stats.omnivamp },
+        { key: 'range', line: stats.range },
+      ]
+    : [];
 
   return (
     <div
+      ref={cardRef}
       className="pixel-panel-gold"
       style={{
         position: 'absolute',
         right: 248,
-        top: 62,
-        width: 268,
+        top: 56,
+        width: 288,
         padding: 12,
-        zIndex: 40,
+        zIndex: 45,
+        boxShadow: '0 14px 38px rgba(0, 0, 0, 0.88)',
       }}
     >
       {/* Wide HD Splash Art Header Banner */}
       <div
         style={{
           position: 'relative',
-          height: 84,
-          margin: '-12px -12px 10px -12px',
+          height: 80,
+          margin: '-12px -12px 9px -12px',
           overflow: 'hidden',
           borderBottom: `2px solid ${def.accentColor}`,
         }}
@@ -679,16 +842,17 @@ export const UnitInspector: React.FC<UnitInspectorProps> = ({
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(7,11,20,0.18) 0%, rgba(7,11,20,0.92) 100%)',
+            background: 'linear-gradient(180deg, rgba(7,11,20,0.16) 0%, rgba(7,11,20,0.92) 100%)',
           }}
         />
         <button
           onClick={onClose}
+          title="Đóng (hoặc bấm ra ngoài)"
           style={{
             position: 'absolute',
             top: 6,
             right: 6,
-            background: 'rgba(7,11,20,0.75)',
+            background: 'rgba(7,11,20,0.78)',
             border: '1px solid #475569',
             borderRadius: 4,
             color: '#e2e8f0',
@@ -698,85 +862,240 @@ export const UnitInspector: React.FC<UnitInspectorProps> = ({
         >
           <X size={14} />
         </button>
-        <div style={{ position: 'absolute', left: 10, right: 10, bottom: 7 }}>
-          <div style={{ fontWeight: 700, fontSize: 16, color: '#fef08a' }}>
-            {def.name}{' '}
+        <div style={{ position: 'absolute', left: 10, right: 34, bottom: 6 }}>
+          <div style={{ fontWeight: 800, fontSize: 15.5, color: '#fef08a', display: 'flex', alignItems: 'center', gap: 5 }}>
+            <span>{def.name}</span>
             <span style={{ color: '#facc15' }}>{'★'.repeat(unit.stars)}</span>
+            {liveUnit && (
+              <span
+                style={{
+                  fontSize: 9,
+                  fontWeight: 800,
+                  padding: '1px 5px',
+                  borderRadius: 4,
+                  background: liveUnit.alive ? 'rgba(34,197,94,0.28)' : 'rgba(239,68,68,0.28)',
+                  border: `1px solid ${liveUnit.alive ? '#4ade80' : '#f87171'}`,
+                  color: liveUnit.alive ? '#86efac' : '#fca5a5',
+                }}
+              >
+                {liveUnit.alive ? 'LIVE' : 'ĐÃ HẠ'}
+              </span>
+            )}
           </div>
-          <div style={{ fontSize: 10.5, color: '#cbd5e1' }}>{def.title}</div>
+          <div style={{ fontSize: 10.5, color: '#cbd5e1' }}>
+            {def.title} · {def.cost}🪙
+          </div>
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 10 }}>
-        {def.traits.map((tid) => {
-          const isHov = hoveredTraitId === tid;
-          return (
-            <span
-              key={tid}
-              onMouseEnter={() => {
-                setHoveredItemId(null);
-                setHoveredTraitId(tid);
+      {/* Live Combat HP / Shield / Mana Bar & Stacking Item Counters */}
+      {liveUnit && (
+        <div
+          style={{
+            background: '#090d16',
+            border: '1px solid #1e293b',
+            borderRadius: 5,
+            padding: '6px 8px',
+            marginBottom: 8,
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5, fontWeight: 700, marginBottom: 3 }}>
+            <span style={{ color: '#4ade80' }}>
+              ❤️ {Math.max(0, Math.round(liveUnit.hp))}/{Math.round(liveUnit.maxHp)}
+              {liveUnit.shield > 0 && <span style={{ color: '#e2e8f0' }}> (+{Math.round(liveUnit.shield)} 🛡️)</span>}
+            </span>
+            <span style={{ color: '#38bdf8' }}>
+              💧 {Math.round(liveUnit.mana)}/{liveUnit.maxMana}
+            </span>
+          </div>
+          <div style={{ height: 6, background: '#1e293b', borderRadius: 3, overflow: 'hidden', marginBottom: 4 }}>
+            <div
+              style={{
+                width: `${Math.max(0, Math.min(100, (liveUnit.hp / Math.max(1, liveUnit.maxHp)) * 100))}%`,
+                height: '100%',
+                background: isEnemy ? '#ef4444' : '#22c55e',
               }}
-              onMouseLeave={() => setHoveredTraitId((prev) => (prev === tid ? null : prev))}
+            />
+          </div>
+          {(liveUnit.guinsooStacks > 0 ||
+            liveUnit.titanStacks > 0 ||
+            liveUnit.krakenStacks > 0 ||
+            liveUnit.nashorActive ||
+            liveUnit.gargoyleBonus > 0) && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
+              {liveUnit.guinsooStacks > 0 && (
+                <span style={{ fontSize: 9.5, fontWeight: 800, padding: '1px 5px', borderRadius: 4, background: 'rgba(249,115,22,0.2)', border: '1px solid #f97316', color: '#fdba74' }}>
+                  🔥 Cuồng Đao x{liveUnit.guinsooStacks} (+{liveUnit.guinsooStacks * 7}% AS)
+                </span>
+              )}
+              {liveUnit.titanStacks > 0 && (
+                <span style={{ fontSize: 9.5, fontWeight: 800, padding: '1px 5px', borderRadius: 4, background: 'rgba(250,204,21,0.18)', border: '1px solid #facc15', color: '#fef08a' }}>
+                  🦾 Quyền Năng {liveUnit.titanStacks}/25
+                </span>
+              )}
+              {liveUnit.krakenStacks > 0 && (
+                <span style={{ fontSize: 9.5, fontWeight: 800, padding: '1px 5px', borderRadius: 4, background: 'rgba(34,211,238,0.18)', border: '1px solid #22d3ee', color: '#a5f3fc' }}>
+                  🔱 Thủy Quái {liveUnit.krakenStacks}/20
+                </span>
+              )}
+              {liveUnit.nashorActive && (
+                <span style={{ fontSize: 9.5, fontWeight: 800, padding: '1px 5px', borderRadius: 4, background: 'rgba(168,85,247,0.22)', border: '1px solid #a855f7', color: '#e9d5ff' }}>
+                  🦷 Nashor +45% AS
+                </span>
+              )}
+              {liveUnit.gargoyleBonus > 0 && (
+                <span style={{ fontSize: 9.5, fontWeight: 800, padding: '1px 5px', borderRadius: 4, background: 'rgba(148,163,184,0.2)', border: '1px solid #cbd5e1', color: '#f1f5f9' }}>
+                  🗿 Thạch Giáp +{liveUnit.gargoyleBonus}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Trait Pills (Click to Pin or Hover to View Trait + ALL Champions in Trait!) */}
+      <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 8 }}>
+        {def.traits.map((tid) => {
+          const isAct = shownTraitId === tid;
+          return (
+            <button
+              key={tid}
+              type="button"
+              onClick={() => {
+                setPinnedStatKey(null);
+                setActiveStatKey(null);
+                setHoveredItemId(null);
+                setPinnedTraitId((prev) => (prev === tid ? null : tid));
+              }}
+              onMouseEnter={() => {
+                if (!pinnedTraitId) {
+                  setHoveredItemId(null);
+                  setActiveTraitId(tid);
+                }
+              }}
+              onMouseLeave={() => setActiveTraitId((prev) => (prev === tid ? null : prev))}
               style={{
                 fontSize: 10.5,
                 fontWeight: 700,
                 padding: '2.5px 7px',
                 borderRadius: 4,
-                background: isHov ? 'rgba(56, 189, 248, 0.25)' : '#1e293b',
-                border: `1.5px solid ${isHov ? '#facc15' : TRAITS[tid].color}`,
-                color: isHov ? '#fef08a' : '#f1f5f9',
-                cursor: 'help',
+                background: isAct ? 'rgba(56, 189, 248, 0.28)' : '#1e293b',
+                border: `1.5px solid ${isAct ? '#facc15' : TRAITS[tid].color}`,
+                color: isAct ? '#fef08a' : '#f1f5f9',
+                cursor: 'pointer',
+                fontFamily: 'var(--font-ui)',
               }}
             >
               {TRAITS[tid].icon} {TRAITS[tid].name}
-            </span>
+            </button>
           );
         })}
       </div>
 
-      {/* Stats Grid */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: 5,
-          background: '#090d16',
-          padding: 7,
-          marginBottom: 8,
-          fontSize: 11,
-        }}
-      >
-        <div>❤️ {Math.round(def.maxHp * hpMult)}</div>
-        <div>⚔️ {Math.round(def.ad * adMult)}</div>
-        <div>🔮 {def.ap}%</div>
-        <div>🛡️ {def.armor}</div>
-        <div>💠 {def.mr}</div>
-        <div>⚡ {def.attackSpeed.toFixed(2)}</div>
-      </div>
+      {/* Interactive Stats Grid (Shows Total + Green/Gold Delta from Items/Traits/Combat! Click any stat for breakdown!) */}
+      {stats && (
+        <div style={{ marginBottom: 8 }}>
+          <div style={{ fontSize: 9.5, color: '#94a3b8', marginBottom: 3, display: 'flex', justifyContent: 'space-between' }}>
+            <span>Chỉ số ({unit.stars}★ + Đồ):</span>
+            <span style={{ color: '#7dd3fc' }}>Bấm chỉ số để xem chi tiết</span>
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: 4,
+              background: '#090d16',
+              padding: 6,
+              borderRadius: 5,
+              border: '1px solid #1e293b',
+            }}
+          >
+            {statCells.map(({ key, line }) => {
+              const meta = STAT_META[key];
+              const delta = Number((line.total - line.base).toFixed(key === 'attackSpeed' ? 2 : 0));
+              const isSelected = shownStatKey === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setPinnedTraitId(null);
+                    setActiveTraitId(null);
+                    setHoveredItemId(null);
+                    setPinnedStatKey((prev) => (prev === key ? null : key));
+                  }}
+                  onMouseEnter={() => {
+                    if (!pinnedStatKey) setActiveStatKey(key);
+                  }}
+                  onMouseLeave={() => setActiveStatKey((prev) => (prev === key ? null : prev))}
+                  style={{
+                    background: isSelected ? 'rgba(56, 189, 248, 0.22)' : 'rgba(15, 23, 42, 0.72)',
+                    border: `1px solid ${isSelected ? '#facc15' : delta > 0 ? '#22c55e66' : '#1e293b'}`,
+                    borderRadius: 4,
+                    padding: '3px 4px',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    fontFamily: 'var(--font-ui)',
+                    color: '#f8fafc',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 1,
+                  }}
+                >
+                  <div style={{ fontSize: 10.5, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 3 }}>
+                    <span>{meta.icon}</span>
+                    <span style={{ color: delta > 0 ? '#4ade80' : '#f8fafc' }}>
+                      {formatStatVal(key, line.total)}
+                      {meta.unitSuffix || ''}
+                    </span>
+                  </div>
+                  {delta !== 0 && (
+                    <div style={{ fontSize: 9, fontWeight: 800, color: delta > 0 ? '#86efac' : '#f87171', paddingLeft: 14 }}>
+                      ({delta > 0 ? `+${formatStatVal(key, delta)}` : formatStatVal(key, delta)})
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {(stats.dmgAmp.total > 0 || stats.dmgReduction.total > 0) && (
+            <div style={{ display: 'flex', gap: 8, marginTop: 4, fontSize: 10, fontWeight: 700 }}>
+              {stats.dmgAmp.total > 0 && (
+                <span style={{ color: '#facc15' }}>💥 Khuếch đại ST: +{stats.dmgAmp.total}%</span>
+              )}
+              {stats.dmgReduction.total > 0 && (
+                <span style={{ color: '#38bdf8' }}>🛡️ Giảm ST: -{stats.dmgReduction.total}%</span>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Skill */}
       <div
         style={{
           background: '#0d1526',
           border: '1px solid #1e293b',
-          padding: 8,
+          borderRadius: 5,
+          padding: 7,
           marginBottom: 8,
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, color: '#38bdf8', marginBottom: 3 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, fontWeight: 700, color: '#38bdf8', marginBottom: 3 }}>
           <span>{def.skillName}</span>
-          <span>💧 {def.startMana}/{def.maxMana}</span>
+          <span>
+            💧 {stats ? `${stats.startMana}/${stats.maxMana}` : `${def.startMana}/${def.maxMana}`}
+          </span>
         </div>
-        <div style={{ fontSize: 11, color: '#cbd5e1', lineHeight: 1.4 }}>{def.skillDesc}</div>
-        <div style={{ fontSize: 11, color: '#facc15', marginTop: 4 }}>
+        <div style={{ fontSize: 10.5, color: '#cbd5e1', lineHeight: 1.4 }}>{def.skillDesc}</div>
+        <div style={{ fontSize: 10.5, color: '#facc15', marginTop: 4 }}>
           Giá trị chiêu: {def.skillValues[0]} / {def.skillValues[1]} / {def.skillValues[2]}
         </div>
       </div>
 
-      {/* Equipped Items — hover any item to inspect full stats, recipe & Mobalytics/OP.GG meta info! */}
-      <div style={{ marginBottom: 10 }}>
-        <div style={{ fontSize: 11, color: '#94a3b8', marginBottom: 4 }}>
+      {/* Equipped Items — hover any item to inspect full stats, recipe & meta info! */}
+      <div style={{ marginBottom: 9 }}>
+        <div style={{ fontSize: 10.5, color: '#94a3b8', marginBottom: 4 }}>
           Trang bị ({unit.items.length}/3) · <span style={{ color: '#7dd3fc' }}>Trỏ để xem công thức</span>:
         </div>
         <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
@@ -789,7 +1108,10 @@ export const UnitInspector: React.FC<UnitInspectorProps> = ({
                 <div
                   key={i}
                   onMouseEnter={() => {
-                    setHoveredTraitId(null);
+                    setPinnedTraitId(null);
+                    setActiveTraitId(null);
+                    setPinnedStatKey(null);
+                    setActiveStatKey(null);
                     setHoveredItemId(it);
                   }}
                   onMouseLeave={() => setHoveredItemId((prev) => (prev === it ? null : prev))}
@@ -815,40 +1137,190 @@ export const UnitInspector: React.FC<UnitInspectorProps> = ({
         </div>
       </div>
 
-      {/* Floating Trait Tooltip to the left of UnitInspector when hovering a Trait pill! */}
-      {hoveredTraitId && TRAITS[hoveredTraitId] && (() => {
-        const tr = TRAITS[hoveredTraitId];
-        const status = activeTraitMap.get(hoveredTraitId);
+      {/* FLOATING STAT BREAKDOWN POPUP (Base vs Item vs Trait vs Live Combat!) */}
+      {shownStatKey && stats && !shownTraitId && !hoveredItemId && (() => {
+        const meta = STAT_META[shownStatKey];
+        const line = stats[shownStatKey];
+        const suf = meta.unitSuffix || '';
+        const itemContrib = unit.items
+          .map((iid) => {
+            const it = ITEMS[iid];
+            if (!it) return null;
+            const s = it.stats;
+            const matches =
+              (shownStatKey === 'maxHp' && (s.hp || s.hpPct)) ||
+              (shownStatKey === 'ad' && (s.ad || s.adPct)) ||
+              (shownStatKey === 'ap' && s.ap) ||
+              (shownStatKey === 'armor' && s.armor) ||
+              (shownStatKey === 'mr' && s.mr) ||
+              (shownStatKey === 'attackSpeed' && s.as) ||
+              (shownStatKey === 'critChance' && (s.critChance || s.critDamage)) ||
+              (shownStatKey === 'omnivamp' && s.omnivamp) ||
+              (shownStatKey === 'range' && s.range);
+            return matches ? it.name : null;
+          })
+          .filter(Boolean) as string[];
+
         return (
           <div
             className="pixel-panel-gold"
             style={{
               position: 'absolute',
               right: 'calc(100% + 10px)',
-              top: 40,
+              top: 90,
               width: 268,
               padding: 11,
               background: 'rgba(8, 12, 24, 0.98)',
-              boxShadow: '0 12px 32px rgba(0,0,0,0.9)',
-              pointerEvents: 'none',
-              zIndex: 60,
+              boxShadow: '0 12px 32px rgba(0,0,0,0.92)',
+              zIndex: 62,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-              <span style={{ fontSize: 18 }}>{tr.icon}</span>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#facc15' }}>
-                  {tr.name} {status ? `(${status.count})` : ''}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <div style={{ fontSize: 13, fontWeight: 800, color: meta.color }}>
+                {meta.icon} {meta.label}
+              </div>
+              {pinnedStatKey && (
+                <button
+                  onClick={() => setPinnedStatKey(null)}
+                  style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: 12 }}
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+            <div style={{ fontSize: 11, color: '#cbd5e1', lineHeight: 1.4, marginBottom: 8 }}>{meta.desc}</div>
+            <div
+              style={{
+                background: '#090e1c',
+                border: '1px solid #1e293b',
+                borderRadius: 5,
+                padding: '6px 8px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 4,
+                fontSize: 11,
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#e2e8f0' }}>
+                <span>Chỉ số gốc ({unit.stars}★):</span>
+                <strong>
+                  {formatStatVal(shownStatKey, line.base)}
+                  {suf}
+                </strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: line.itemBonus > 0 ? '#4ade80' : '#64748b' }}>
+                <span>Từ Trang Bị:</span>
+                <strong>
+                  {line.itemBonus >= 0 ? `+${formatStatVal(shownStatKey, line.itemBonus)}` : formatStatVal(shownStatKey, line.itemBonus)}
+                  {suf}
+                </strong>
+              </div>
+              {line.traitBonus !== 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#38bdf8' }}>
+                  <span>Từ Tộc / Hệ:</span>
+                  <strong>
+                    +{formatStatVal(shownStatKey, line.traitBonus)}
+                    {suf}
+                  </strong>
                 </div>
-                <div style={{ fontSize: 10, color: '#94a3b8' }}>
-                  {tr.kind === 'origin' ? 'Ban Nhạc (Tộc)' : tr.kind === 'solo' ? 'Nghệ Sĩ Độc Nhất' : 'Hệ Chiến Đấu'}
+              )}
+              {line.combatBonus !== 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#facc15' }}>
+                  <span>Tích lũy trong trận:</span>
+                  <strong>
+                    {line.combatBonus > 0 ? `+${formatStatVal(shownStatKey, line.combatBonus)}` : formatStatVal(shownStatKey, line.combatBonus)}
+                    {suf}
+                  </strong>
+                </div>
+              )}
+              <div
+                style={{
+                  borderTop: '1px solid #334155',
+                  paddingTop: 4,
+                  marginTop: 2,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  color: '#fef08a',
+                  fontSize: 12,
+                }}
+              >
+                <span>Tổng hiện tại:</span>
+                <strong>
+                  {formatStatVal(shownStatKey, line.total)}
+                  {suf}
+                </strong>
+              </div>
+              {shownStatKey === 'critChance' && (
+                <div style={{ fontSize: 10.5, color: '#f9a8d4', marginTop: 2 }}>
+                  ST Chí Mạng: <strong>{stats.critMult.total}%</strong> (Gốc {stats.critMult.base}%
+                  {stats.critMult.itemBonus > 0 ? ` + ${stats.critMult.itemBonus}% Đồ` : ''})
+                </div>
+              )}
+            </div>
+            {itemContrib.length > 0 && (
+              <div style={{ marginTop: 6, fontSize: 10, color: '#86efac' }}>
+                Nguồn trang bị: {itemContrib.join(', ')}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* Floating Trait Popup to the left of UnitInspector — NOW INCLUDES ALL RELATED CHAMPIONS BELOW! */}
+      {shownTraitId && TRAITS[shownTraitId] && (() => {
+        const tr = TRAITS[shownTraitId];
+        const status = activeTraitMap.get(shownTraitId);
+        const traitChamps = PLAYABLE_CHAMPIONS.filter((c) => c.traits.includes(shownTraitId)).sort(
+          (a, b) => a.cost - b.cost
+        );
+        return (
+          <div
+            className="pixel-panel-gold"
+            onMouseEnter={() => setActiveTraitId(shownTraitId)}
+            onMouseLeave={() => {
+              if (!pinnedTraitId) setActiveTraitId(null);
+            }}
+            style={{
+              position: 'absolute',
+              right: 'calc(100% + 10px)',
+              top: 10,
+              width: 300,
+              maxHeight: '78vh',
+              overflowY: 'auto',
+              padding: 11,
+              background: 'rgba(8, 12, 24, 0.98)',
+              boxShadow: '0 14px 36px rgba(0,0,0,0.92)',
+              zIndex: 62,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 18 }}>{tr.icon}</span>
+                <div>
+                  <div style={{ fontSize: 13.5, fontWeight: 800, color: '#facc15' }}>
+                    {tr.name} {status ? `(${status.count})` : ''}
+                  </div>
+                  <div style={{ fontSize: 10, color: '#94a3b8' }}>
+                    {tr.kind === 'origin' ? 'Ban Nhạc (Tộc)' : tr.kind === 'solo' ? 'Nghệ Sĩ Độc Nhất' : 'Hệ Chiến Đấu'}
+                  </div>
                 </div>
               </div>
+              {pinnedTraitId && (
+                <button
+                  onClick={() => {
+                    setPinnedTraitId(null);
+                    setActiveTraitId(null);
+                  }}
+                  style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: 12 }}
+                >
+                  ✕
+                </button>
+              )}
             </div>
-            <div style={{ fontSize: 11.5, color: '#cbd5e1', lineHeight: 1.4, marginBottom: 8 }}>
+            <div style={{ fontSize: 11, color: '#cbd5e1', lineHeight: 1.4, marginBottom: 8 }}>
               {tr.description}
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 3, marginBottom: 9 }}>
               {tr.breakpoints.map((bp) => {
                 const active = Boolean(status && status.count >= bp.count);
                 return (
@@ -866,6 +1338,72 @@ export const UnitInspector: React.FC<UnitInspectorProps> = ({
                   </div>
                 );
               })}
+            </div>
+
+            {/* ALL Champions belonging to this Trait */}
+            <div style={{ borderTop: '1px solid #334155', paddingTop: 7 }}>
+              <div style={{ fontSize: 10.5, fontWeight: 800, color: '#7dd3fc', marginBottom: 6 }}>
+                Tướng thuộc {tr.name} ({traitChamps.length}):
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 5 }}>
+                {traitChamps.map((c) => {
+                  const owned = ownedBoardChampIds.has(c.id);
+                  const isLocked = Boolean(c.locked && !unlockedIds.has(c.id));
+                  const borderCol = INSPECTOR_COST_BORDER[c.cost] || '#94a3b8';
+                  return (
+                    <div
+                      key={c.id}
+                      title={
+                        isLocked
+                          ? `${c.name} (${c.cost}🪙) · 🔒 Chưa mở khóa: ${c.unlockReqText || 'Hoàn thành điều kiện Mùa 19'}`
+                          : `${c.name} (${c.cost}🪙) · ${c.role}`
+                      }
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        padding: '3px 2px',
+                        borderRadius: 5,
+                        background: owned ? 'rgba(250, 204, 21, 0.18)' : 'rgba(15, 23, 42, 0.85)',
+                        border: `1.5px solid ${owned ? '#facc15' : borderCol}`,
+                        opacity: isLocked ? 0.65 : 1,
+                        position: 'relative',
+                      }}
+                    >
+                      <img
+                        src={getChampionPortraitSrc(c)}
+                        alt={c.name}
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 5,
+                          objectFit: 'cover',
+                          objectPosition: '70% 24%',
+                          filter: isLocked ? 'grayscale(0.65)' : 'none',
+                        }}
+                      />
+                      {isLocked && (
+                        <span style={{ position: 'absolute', top: 2, right: 3, fontSize: 9 }}>🔒</span>
+                      )}
+                      <div
+                        style={{
+                          fontSize: 9,
+                          fontWeight: 700,
+                          color: owned ? '#fef08a' : '#e2e8f0',
+                          marginTop: 2,
+                          maxWidth: '100%',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {c.name}
+                      </div>
+                      <div style={{ fontSize: 8.5, fontWeight: 800, color: borderCol }}>{c.cost}🪙</div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         );
@@ -1436,6 +1974,7 @@ export const CosmeticsModal: React.FC<{
   selectedBoom: BoomId;
   onSelectBoom: (id: BoomId) => void;
   onTestBoom: (id: BoomId) => void;
+  onTestFinisher?: (id: TacticianId) => void;
   onClose: () => void;
 }> = ({
   selectedTactician,
@@ -1445,6 +1984,7 @@ export const CosmeticsModal: React.FC<{
   selectedBoom,
   onSelectBoom,
   onTestBoom,
+  onTestFinisher,
   onClose,
 }) => {
   return (
@@ -1634,11 +2174,35 @@ export const CosmeticsModal: React.FC<{
                         flexShrink: 0,
                       }}
                     />
-                    <div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 11.5, fontWeight: 700, color: active ? '#fef08a' : '#e2e8f0' }}>
                         {t.name}
                       </div>
-                      <div style={{ fontSize: 9.5, color: '#94a3b8' }}>{t.finisherName}</div>
+                      <div style={{ fontSize: 9.5, color: '#94a3b8', marginBottom: 4 }}>{t.finisherName}</div>
+                      {onTestFinisher && (
+                        <span
+                          role="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectTactician(t.id);
+                            onTestFinisher(t.id);
+                            onClose();
+                          }}
+                          style={{
+                            display: 'inline-block',
+                            padding: '2px 6px',
+                            borderRadius: 4,
+                            fontSize: 9.5,
+                            fontWeight: 800,
+                            background: 'rgba(15, 23, 42, 0.92)',
+                            border: `1px solid ${t.accentColor}`,
+                            color: '#fef08a',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          🎬 Xem Kết Liễu
+                        </span>
+                      )}
                     </div>
                   </button>
                 );

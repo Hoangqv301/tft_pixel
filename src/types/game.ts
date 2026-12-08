@@ -77,7 +77,16 @@ export interface TacticianDef {
   primaryColor: string;
   accentColor: string;
   finisherName: string;
-  finisherStyle: 'gold_slash' | 'drum_quake' | 'storm_bolt' | 'fox_star';
+  finisherStyle:
+    | 'gold_slash'
+    | 'drum_quake'
+    | 'storm_bolt'
+    | 'fox_star'
+    | 'mochi_roll'
+    | 'sonic_bubbles'
+    | 'poro_barrage'
+    | 'neon_tempest'
+    | 'mega_rocket';
 }
 
 export interface HexCoord {
@@ -222,16 +231,20 @@ export type CompletedItemId =
 export type ItemId = ComponentItemId | CompletedItemId | ConsumableItemId;
 
 export interface ItemStats {
-  ad?: number;
+  ad?: number;      // flat AD bonus
+  adPct?: number;   // percentage AD bonus (e.g., 0.55 = +55% AD for Deathblade!)
   ap?: number;
-  as?: number;
+  as?: number;      // percentage Attack Speed bonus (e.g., 0.25 = +25% AS)
   hp?: number;
+  hpPct?: number;   // percentage Max HP bonus (e.g., 0.12 = +12% Max HP for Warmog!)
   armor?: number;
   mr?: number;
   mana?: number;
   critChance?: number;
   critDamage?: number;
   omnivamp?: number;
+  dmgAmp?: number;
+  dmgReduction?: number;
   range?: number;
 }
 
@@ -370,9 +383,27 @@ export interface CombatUnit {
   castAnimTimer: number;
   hitFlashTimer: number;
   guinsooStacks: number;
+  guinsooTimer: number;
+  krakenStacks: number;
   titanStacks: number;
   archangelTimer: number;
   sunfireTimer: number;
+  warmogTimer: number;
+  dragonClawTimer: number;
+  adaptiveTimer: number;
+  qssTimer: number;
+  nashorTimer: number;
+  nashorActive: boolean;
+  crownguardTriggered: boolean;
+  edgeOfNightUsed: boolean;
+  sterakUsed: boolean;
+  brambleCooldown: number;
+  shredArmorTimer: number;
+  shredMrTimer: number;
+  baseAttackSpeed: number;
+  baseArmor: number;
+  baseMr: number;
+  gargoyleBonus: number;
   burnTimer: number;
   killStacks: number;
   castCount: number;

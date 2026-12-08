@@ -355,60 +355,101 @@ export function drawBoomVfx(ctx: CanvasRenderingContext2D, ev: BoomVfxEvent, now
     }
 
     case 'gufeng_jade_dragon': {
-      // Spiraling emerald jade dragon energy stream + golden runes!
-      ctx.globalAlpha = t < 0.75 ? 1 : Math.max(0, 1 - (t - 0.75) / 0.25);
-      for (let i = 0; i < 16; i++) {
+      // Spiraling emerald jade dragon body + sculpted golden dragon head + whiskers + jade cloud rings!
+      ctx.globalAlpha = t < 0.78 ? 1 : Math.max(0, 1 - (t - 0.78) / 0.22);
+      for (let i = 16; i >= 0; i--) {
         const f = Math.max(0, Math.min(1, travelT - i * 0.028));
         const dx = ev.fromX + (ev.toX - ev.fromX) * f + Math.sin(f * 14 + t * 10) * 18;
-        const dy = ev.fromY + (ev.toY - ev.fromY) * f - Math.sin(f * Math.PI) * 64;
-        const sz = Math.max(4, 16 - i * 0.7);
+        const dy = ev.fromY + (ev.toY - ev.fromY) * f - Math.sin(f * Math.PI) * 66;
+        const sz = Math.max(4, 17 - i * 0.72);
         ctx.fillStyle = i === 0 ? '#fef08a' : i % 3 === 0 ? '#34d399' : '#059669';
         ctx.shadowColor = '#10b981';
-        ctx.shadowBlur = 16;
+        ctx.shadowBlur = i === 0 ? 24 : 14;
         ctx.beginPath();
         ctx.arc(dx, dy, sz, 0, Math.PI * 2);
         ctx.fill();
+        if (i === 0 && travelT < 1) {
+          // Glowing dragon eyes & golden antlers/whiskers
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(dx + 5, dy - 3, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(dx - 4, dy - 10);
+          ctx.lineTo(dx - 16, dy - 22);
+          ctx.moveTo(dx + 6, dy + 2);
+          ctx.quadraticCurveTo(dx + 18, dy + 8, dx + 26, dy - 2);
+          ctx.stroke();
+        }
       }
       if (impactT > 0) {
-        const r = 18 + impactT * 84;
+        const r = 20 + impactT * 88;
         ctx.globalAlpha = 1 - impactT;
         ctx.strokeStyle = '#34d399';
-        ctx.lineWidth = 5 * (1 - impactT);
+        ctx.lineWidth = 6 * (1 - impactT);
         ctx.beginPath();
         ctx.arc(ev.toX, ev.toY, r, 0, Math.PI * 2);
         ctx.stroke();
         ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 3 * (1 - impactT);
+        ctx.lineWidth = 3.5 * (1 - impactT);
         ctx.beginPath();
-        ctx.arc(ev.toX, ev.toY, r * 0.62, 0, Math.PI * 2);
+        ctx.arc(ev.toX, ev.toY, r * 0.65, 0, Math.PI * 2);
         ctx.stroke();
       }
       break;
     }
 
     case 'poro_cannon': {
-      // Spinning rainbow comet bursting into stars & hearts!
+      // Royal Poro Cannonball flying with rainbow star trail -> bursting into cute Poros & golden stars!
       if (travelT < 1) {
+        // Rainbow comet trail
+        const trailCols = ['#fde047', '#f472b6', '#38bdf8', '#4ade80'];
+        for (let i = 1; i <= 8; i++) {
+          const f = Math.max(0, travelT - i * 0.032);
+          const tx = ev.fromX + (ev.toX - ev.fromX) * f;
+          const ty = ev.fromY + (ev.toY - ev.fromY) * f - Math.sin(f * Math.PI) * 62;
+          ctx.fillStyle = trailCols[i % trailCols.length];
+          ctx.globalAlpha = 0.7 - i * 0.07;
+          ctx.beginPath();
+          ctx.arc(tx, ty, 12 - i, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        // Cute fluffy Poro cannonball!
         ctx.save();
         ctx.shadowColor = '#fde047';
         ctx.shadowBlur = 22;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(curX, curY, 15, 0, Math.PI * 2);
+        ctx.arc(curX, curY, 16, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#facc15';
-        drawStarShape(ctx, curX, curY, 14, 6, 5, t * 18);
+        // Little Poro horns, eyes & pink tongue!
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.arc(curX - 9, curY - 12, 4, 0, Math.PI * 2);
+        ctx.arc(curX + 9, curY - 12, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(curX - 5, curY - 2, 2.3, 0, Math.PI * 2);
+        ctx.arc(curX + 5, curY - 2, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.ellipse(curX, curY + 5, 4, 5.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
       if (impactT > 0) {
-        const r = 18 + impactT * 88;
+        const r = 18 + impactT * 92;
         ctx.globalAlpha = 1 - impactT;
         const cols = ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#c084fc'];
-        for (let k = 0; k < 12; k++) {
-          const a = (k * Math.PI * 2) / 12 + impactT * 1.8;
+        for (let k = 0; k < 14; k++) {
+          const a = (k * Math.PI * 2) / 14 + impactT * 1.8;
           ctx.fillStyle = cols[k % cols.length];
-          drawStarShape(ctx, ev.toX + Math.cos(a) * r, ev.toY + Math.sin(a) * r, 11 * (1 - impactT * 0.4), 5 * (1 - impactT * 0.4), 5, a);
+          drawStarShape(ctx, ev.toX + Math.cos(a) * r, ev.toY + Math.sin(a) * r, 12 * (1 - impactT * 0.4), 5 * (1 - impactT * 0.4), 5, a);
           ctx.fill();
         }
       }
