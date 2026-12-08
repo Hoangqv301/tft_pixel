@@ -1,0 +1,159 @@
+:root {
+  --bg-deep: #070b14;
+  --bg-panel: #0f172a;
+  --bg-card: #162036;
+  --border-gold: #c89b3c;
+  --border-slate: #334155;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent-gold: #facc15;
+  --accent-cyan: #38bdf8;
+  --accent-red: #ef4444;
+  --accent-green: #22c55e;
+  --font-pixel: 'Beaufort for LOL', 'BeaufortforLOL', 'Philosopher', 'Lora', Georgia, serif;
+  --font-ui: 'Spiegel', 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+}
+
+.pixel-font {
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.pixel-img {
+  image-rendering: auto;
+}
+
+.pixel-panel {
+  background: linear-gradient(180deg, rgba(17, 25, 44, 0.96), rgba(9, 14, 26, 0.98));
+  border: 2px solid #2a3958;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 4px 16px rgba(0, 0, 0, 0.65);
+}
+
+.pixel-panel-gold {
+  background: linear-gradient(180deg, rgba(22, 31, 52, 0.97), rgba(10, 15, 28, 0.99));
+  border: 2px solid var(--border-gold);
+  box-shadow:
+    inset 0 0 0 1px rgba(250, 204, 21, 0.18),
+    0 6px 24px rgba(0, 0, 0, 0.75);
+}
+
+.pixel-btn {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  border: 2px solid #475569;
+  background: linear-gradient(180deg, #1e293b, #0f172a);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.08s ease, border-color 0.12s ease, filter 0.12s ease;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.pixel-btn:hover:not(:disabled) {
+  border-color: #facc15;
+  filter: brightness(1.15);
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.pixel-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.pixel-btn-gold {
+  border-color: #eab308;
+  background: linear-gradient(180deg, #b45309, #78350f);
+  color: #fef9c3;
+}
+
+.pixel-btn-blue {
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, #0369a1, #0c4a6e);
+  color: #e0f2fe;
+}
+
+.pixel-btn-green {
+  border-color: #4ade80;
+  background: linear-gradient(180deg, #15803d, #14532d);
+  color: #dcfce7;
+}
+
+.pixel-btn-red {
+  border-color: #f87171;
+  background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+  color: #fee2e2;
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0f1c;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c89b3c;
+}
+
+@keyframes pulseGold {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.55), inset 0 0 6px rgba(250, 204, 21, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.95), inset 0 0 12px rgba(250, 204, 21, 0.55);
+  }
+}
+
+.upgrade-glow {
+  animation: pulseGold 1.4s infinite ease-in-out;
+}
+
+@keyframes shimmerPrismatic {
+  0% {
+    border-color: #a855f7;
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.55);
+  }
+  50% {
+    border-color: #38bdf8;
+    box-shadow: 0 0 22px rgba(56, 189, 248, 0.7);
+  }
+  100% {
+    border-color: #f472b6;
+    box-shadow: 0 0 16px rgba(244, 114, 182, 0.55);
+  }
+}
+
+.prismatic-card {
+  animation: shimmerPrismatic 2.4s infinite alternate ease-in-out;
+}

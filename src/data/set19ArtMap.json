@@ -1,0 +1,566 @@
+{
+  "elise": {
+    "ddId": "DA_Elise19",
+    "name": "Elise",
+    "splashFile": "DA_Elise19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Elise19_Splash.png"
+  },
+  "gnar": {
+    "ddId": "DA_Gnar19",
+    "name": "Gnar",
+    "splashFile": "DA_Gnar19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gnar19_Splash.png"
+  },
+  "katarina": {
+    "ddId": "DA_Katarina19",
+    "name": "Katarina",
+    "splashFile": "DA_Katarina19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Katarina19_Splash.png"
+  },
+  "kayn": {
+    "ddId": "DA_Kayn19",
+    "name": "Kayn",
+    "splashFile": "DA_Kayn19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kayn19_Splash.png"
+  },
+  "kennen": {
+    "ddId": "DA_Kennen19",
+    "name": "Kennen",
+    "splashFile": "DA_Kennen19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kennen19_Splash.png"
+  },
+  "kobuko": {
+    "ddId": "DA_Kobuko19",
+    "name": "Kobuko",
+    "splashFile": "DA_Kobuko19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kobuko19_Splash.png"
+  },
+  "lillia": {
+    "ddId": "DA_Lillia19",
+    "name": "Lillia",
+    "splashFile": "DA_Lillia19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lillia19_Splash.png"
+  },
+  "neeko": {
+    "ddId": "DA_Neeko19",
+    "name": "Neeko",
+    "splashFile": "DA_Neeko19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Neeko19_Splash.png"
+  },
+  "olaf": {
+    "ddId": "DA_Olaf19",
+    "name": "Olaf",
+    "splashFile": "DA_Olaf19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Olaf19_Splash.png"
+  },
+  "sett": {
+    "ddId": "DA_Sett19",
+    "name": "Sett",
+    "splashFile": "DA_Sett19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Sett19_Splash.png"
+  },
+  "taric": {
+    "ddId": "DA_Taric19",
+    "name": "Taric",
+    "splashFile": "DA_Taric19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Taric19_Splash.png"
+  },
+  "varus": {
+    "ddId": "DA_Varus19",
+    "name": "Varus",
+    "splashFile": "DA_Varus19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Varus19_Splash.png"
+  },
+  "yunara": {
+    "ddId": "DA_Yunara19",
+    "name": "Yunara",
+    "splashFile": "DA_Yunara19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yunara19_Splash.png"
+  },
+  "ziggs": {
+    "ddId": "DA_Ziggs19",
+    "name": "Ziggs",
+    "splashFile": "DA_Ziggs19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ziggs19_Splash.png"
+  },
+  "zoe": {
+    "ddId": "DA_Zoe19",
+    "name": "Zoe",
+    "splashFile": "DA_Zoe19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zoe19_Splash.png"
+  },
+  "annie": {
+    "ddId": "DA_Annie19",
+    "name": "Annie",
+    "splashFile": "DA_Annie19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Annie19_Splash.png"
+  },
+  "ashe": {
+    "ddId": "DA_Ashe19",
+    "name": "Ashe",
+    "splashFile": "DA_Ashe19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ashe19_Splash.png"
+  },
+  "camille": {
+    "ddId": "DA_Camille19",
+    "name": "Camille",
+    "splashFile": "DA_Camille19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Camille19_Splash.png"
+  },
+  "ezreal": {
+    "ddId": "DA_Ezreal19",
+    "name": "Ezreal",
+    "splashFile": "DA_Ezreal19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ezreal19_Splash.png"
+  },
+  "gragas": {
+    "ddId": "DA_Gragas19",
+    "name": "Gragas",
+    "splashFile": "DA_Gragas19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gragas19_Splash.png"
+  },
+  "illaoi": {
+    "ddId": "DA_Illaoi19",
+    "name": "Illaoi",
+    "splashFile": "DA_Illaoi19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Illaoi19_Splash.png"
+  },
+  "jax": {
+    "ddId": "DA_Jax19",
+    "name": "Jax",
+    "splashFile": "DA_Jax19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jax19_Splash.png"
+  },
+  "karthus": {
+    "ddId": "DA_Karthus19",
+    "name": "Karthus",
+    "splashFile": "DA_Karthus19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Karthus19_Splash.png"
+  },
+  "lucian": {
+    "ddId": "DA_Lucian19",
+    "name": "Lucian",
+    "splashFile": "DA_Lucian19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lucian19_Splash.png"
+  },
+  "lulu": {
+    "ddId": "DA_Lulu19",
+    "name": "Lulu",
+    "splashFile": "DA_Lulu19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lulu19_Splash.png"
+  },
+  "lux": {
+    "ddId": "DA_Lux19",
+    "name": "Lux",
+    "splashFile": "DA_Lux19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lux19_Splash.png"
+  },
+  "nasus": {
+    "ddId": "DA_Nasus19",
+    "name": "Nasus",
+    "splashFile": "DA_Nasus19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nasus19_Splash.png"
+  },
+  "qiyana": {
+    "ddId": "DA_Qiyana19",
+    "name": "Qiyana",
+    "splashFile": "DA_Qiyana19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Qiyana19_Splash.png"
+  },
+  "renata": {
+    "ddId": "DA_RenataGlasc19",
+    "name": "Renata Glasc",
+    "splashFile": "DA_RenataGlasc19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_RenataGlasc19_Splash.png"
+  },
+  "renekton": {
+    "ddId": "DA_Renekton19",
+    "name": "Renekton",
+    "splashFile": "DA_Renekton19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Renekton19_Splash.png"
+  },
+  "samira": {
+    "ddId": "DA_Samira19",
+    "name": "Samira",
+    "splashFile": "DA_Samira19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Samira19_Splash.png"
+  },
+  "seraphine": {
+    "ddId": "DA_Seraphine19_Indie",
+    "name": "Seraphine",
+    "splashFile": "DA_Seraphine19_Indie_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Seraphine19_Indie_Splash.png"
+  },
+  "tristana": {
+    "ddId": "DA_Tristana19",
+    "name": "Tristana",
+    "splashFile": "DA_Tristana19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Tristana19_Splash.png"
+  },
+  "amumu": {
+    "ddId": "DA_Amumu19",
+    "name": "Amumu",
+    "splashFile": "DA_Amumu19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Amumu19_Splash.png"
+  },
+  "bard": {
+    "ddId": "DA_Bard19",
+    "name": "Bard",
+    "splashFile": "DA_Bard19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Bard19_Splash.png"
+  },
+  "braum": {
+    "ddId": "DA_Braum19",
+    "name": "Braum",
+    "splashFile": "DA_Braum19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Braum19_Splash.png"
+  },
+  "briar": {
+    "ddId": "DA_Briar19",
+    "name": "Briar",
+    "splashFile": "DA_Briar19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Briar19_Splash.png"
+  },
+  "draven": {
+    "ddId": "DA_Draven19",
+    "name": "Draven",
+    "splashFile": "DA_Draven19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Draven19_Splash.png"
+  },
+  "ekko": {
+    "ddId": "DA_Ekko19",
+    "name": "Ekko",
+    "splashFile": "DA_Ekko19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ekko19_Splash.png"
+  },
+  "evelynn": {
+    "ddId": "DA_Evelynn19",
+    "name": "Evelynn",
+    "splashFile": "DA_Evelynn19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Evelynn19_Splash.png"
+  },
+  "galio": {
+    "ddId": "DA_Galio19",
+    "name": "Galio",
+    "splashFile": "DA_Galio19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Galio19_Splash.png"
+  },
+  "ksante": {
+    "ddId": "DA_KSante19",
+    "name": "K'Sante",
+    "splashFile": "DA_KSante19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_KSante19_Splash.png"
+  },
+  "kaisa": {
+    "ddId": "DA_Kaisa19",
+    "name": "Kai'Sa",
+    "splashFile": "DA_Kaisa19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kaisa19_Splash.png"
+  },
+  "malzahar": {
+    "ddId": "DA_Malzahar19",
+    "name": "Malzahar",
+    "splashFile": "DA_Malzahar19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Malzahar19_Splash.png"
+  },
+  "senna": {
+    "ddId": "DA_Senna19",
+    "name": "Senna",
+    "splashFile": "DA_Senna19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Senna19_Splash.png"
+  },
+  "swain": {
+    "ddId": "DA_Swain19",
+    "name": "Swain",
+    "splashFile": "DA_Swain19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Swain19_Splash.png"
+  },
+  "syndra": {
+    "ddId": "DA_Syndra19",
+    "name": "Syndra",
+    "splashFile": "DA_Syndra19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Syndra19_Splash.png"
+  },
+  "tibbers": {
+    "ddId": "DA_Tibbers19",
+    "name": "Tibbers",
+    "splashFile": "DA_Tibbers19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Tibbers19_Splash.png"
+  },
+  "viego": {
+    "ddId": "DA_Viego19",
+    "name": "Viego",
+    "splashFile": "DA_Viego19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Viego19_Splash.png"
+  },
+  "ahri": {
+    "ddId": "DA_19_Ahri",
+    "name": "Ahri",
+    "splashFile": "DA_19_Ahri_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_19_Ahri_Splash.png"
+  },
+  "alistar": {
+    "ddId": "DA_Alistar19",
+    "name": "Alistar",
+    "splashFile": "DA_Alistar19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Alistar19_Splash.png"
+  },
+  "alune": {
+    "ddId": "DA_Alune19",
+    "name": "Alune",
+    "splashFile": "DA_Alune19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Alune19_Splash.png"
+  },
+  "aurora": {
+    "ddId": "DA_Aurora19",
+    "name": "Aurora",
+    "splashFile": "DA_Aurora19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Aurora19_Splash.png"
+  },
+  "garen": {
+    "ddId": "DA_Garen19",
+    "name": "Garen",
+    "splashFile": "DA_Garen19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Garen19_Splash.png"
+  },
+  "graves": {
+    "ddId": "DA_Graves19",
+    "name": "Graves",
+    "splashFile": "DA_Graves19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Graves19_Splash.png"
+  },
+  "jhin": {
+    "ddId": "DA_Jhin19",
+    "name": "Jhin",
+    "splashFile": "DA_Jhin19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jhin19_Splash.png"
+  },
+  "jinx": {
+    "ddId": "DA_Jinx19",
+    "name": "Jinx",
+    "splashFile": "DA_Jinx19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jinx19_Splash.png"
+  },
+  "kayle": {
+    "ddId": "DA_Kayle19",
+    "name": "Kayle",
+    "splashFile": "DA_Kayle19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kayle19_Splash.png"
+  },
+  "leona": {
+    "ddId": "DA_Leona19",
+    "name": "Leona",
+    "splashFile": "DA_Leona19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Leona19_Splash.png"
+  },
+  "locke": {
+    "ddId": "DA_Locke19",
+    "name": "Locke",
+    "splashFile": "DA_Locke19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Locke19_Splash.png"
+  },
+  "mel": {
+    "ddId": "DA_Mel19",
+    "name": "Mel",
+    "splashFile": "DA_Mel19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Mel19_Splash.png"
+  },
+  "shyvana": {
+    "ddId": "DA_Shyvana19",
+    "name": "Shyvana",
+    "splashFile": "DA_Shyvana19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Shyvana19_Splash.png"
+  },
+  "thresh": {
+    "ddId": "DA_Thresh19",
+    "name": "Thresh",
+    "splashFile": "DA_Thresh19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Thresh19_Splash.png"
+  },
+  "vayne": {
+    "ddId": "DA_Vayne19",
+    "name": "Vayne",
+    "splashFile": "DA_Vayne19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vayne19_Splash.png"
+  },
+  "wukong": {
+    "ddId": "DA_Wukong19",
+    "name": "Wukong",
+    "splashFile": "DA_Wukong19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Wukong19_Splash.png"
+  },
+  "xayah": {
+    "ddId": "DA_Xayah19",
+    "name": "Xayah",
+    "splashFile": "DA_Xayah19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Xayah19_Splash.png"
+  },
+  "yasuo": {
+    "ddId": "DA_Yasuo19",
+    "name": "Yasuo",
+    "splashFile": "DA_Yasuo19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yasuo19_Splash.png"
+  },
+  "yone": {
+    "ddId": "DA_Yone19",
+    "name": "Yone",
+    "splashFile": "DA_Yone19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yone19_Splash.png"
+  },
+  "yorick": {
+    "ddId": "DA_Yorick19",
+    "name": "Yorick",
+    "splashFile": "DA_Yorick19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yorick19_Splash.png"
+  },
+  "yuumi": {
+    "ddId": "DA_Yuumi19",
+    "name": "Yuumi",
+    "splashFile": "DA_Yuumi19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yuumi19_Splash.png"
+  },
+  "zac": {
+    "ddId": "DA_Zac19",
+    "name": "Zac",
+    "splashFile": "DA_Zac19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zac19_Splash.png"
+  },
+  "akali_kda": {
+    "ddId": "DA_AkaliKDA19",
+    "name": "Akali",
+    "splashFile": "DA_AkaliKDA19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_AkaliKDA19_Splash.png"
+  },
+  "akali_td": {
+    "ddId": "DA_Akali_TrueDamage19",
+    "name": "Akali",
+    "splashFile": "DA_Akali_TrueDamage19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Akali_TrueDamage19_Splash.png"
+  },
+  "aphelios": {
+    "ddId": "DA_Aphelios19",
+    "name": "Aphelios",
+    "splashFile": "DA_Aphelios19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Aphelios19_Splash.png"
+  },
+  "dr_mundo": {
+    "ddId": "DA_DrMundo19",
+    "name": "Dr. Mundo",
+    "splashFile": "DA_DrMundo19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_DrMundo19_Splash.png"
+  },
+  "gwen": {
+    "ddId": "DA_Gwen19",
+    "name": "Gwen",
+    "splashFile": "DA_Gwen19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gwen19_Splash.png"
+  },
+  "janna": {
+    "ddId": "DA_Janna19",
+    "name": "Janna",
+    "splashFile": "DA_Janna19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Janna19_Splash.png"
+  },
+  "leesin": {
+    "ddId": "DA_LeeSin19",
+    "name": "Lee Sin",
+    "splashFile": "DA_LeeSin19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_LeeSin19_Splash.png"
+  },
+  "miss_fortune": {
+    "ddId": "DA_MissFortune19",
+    "name": "Miss Fortune",
+    "splashFile": "DA_MissFortune19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_MissFortune19_Splash.png"
+  },
+  "mordekaiser": {
+    "ddId": "DA_Mordekaiser19",
+    "name": "Mordekaiser",
+    "splashFile": "DA_Mordekaiser19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Mordekaiser19_Splash.png"
+  },
+  "nidalee": {
+    "ddId": "DA_Nidalee19",
+    "name": "Nidalee",
+    "splashFile": "DA_Nidalee19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nidalee19_Splash.png"
+  },
+  "nunu": {
+    "ddId": "DA_Nunu19",
+    "name": "Nunu & Willump",
+    "splashFile": "DA_Nunu19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nunu19_Splash.png"
+  },
+  "pyke": {
+    "ddId": "DA_Pyke19",
+    "name": "Pyke",
+    "splashFile": "DA_Pyke19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Pyke19_Splash.png"
+  },
+  "rell": {
+    "ddId": "DA_Rell19",
+    "name": "Rell",
+    "splashFile": "DA_Rell19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Rell19_Splash.png"
+  },
+  "taliyah": {
+    "ddId": "DA_Taliyah19",
+    "name": "Taliyah",
+    "splashFile": "DA_Taliyah19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Taliyah19_Splash.png"
+  },
+  "teemo": {
+    "ddId": "DA_Teemo19",
+    "name": "Teemo",
+    "splashFile": "DA_Teemo19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Teemo19_Splash.png"
+  },
+  "twisted_fate": {
+    "ddId": "DA_TwistedFate19",
+    "name": "Twisted Fate",
+    "splashFile": "DA_TwistedFate19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_TwistedFate19_Splash.png"
+  },
+  "vi": {
+    "ddId": "DA_Vi19",
+    "name": "Vi",
+    "splashFile": "DA_Vi19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vi19_Splash.png"
+  },
+  "vladimir": {
+    "ddId": "DA_Vladimir19",
+    "name": "Vladimir",
+    "splashFile": "DA_Vladimir19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vladimir19_Splash.png"
+  },
+  "zeri": {
+    "ddId": "DA_Zeri19",
+    "name": "Zeri",
+    "splashFile": "DA_Zeri19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zeri19_Splash.png"
+  },
+  "baron_nashor": {
+    "ddId": "DA_BaronNashor19",
+    "name": "Baron Nashor",
+    "splashFile": "DA_BaronNashor19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_BaronNashor19_Splash.png"
+  },
+  "rakan": {
+    "ddId": "DA_Rakan19",
+    "name": "Rakan",
+    "splashFile": "DA_Rakan19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Rakan19_Splash.png"
+  },
+  "smeech": {
+    "ddId": "DA_Smeech19",
+    "name": "Smeech",
+    "splashFile": "DA_Smeech19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Smeech19_Splash.png"
+  },
+  "sona": {
+    "ddId": "DA_Sona19",
+    "name": "Sona",
+    "splashFile": "DA_Sona19_Splash.png",
+    "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Sona19_Splash.png"
+  }
+}

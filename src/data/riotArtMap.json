@@ -1,0 +1,442 @@
+{
+  "yunara": {
+    "key": "Yunara",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "katarina": {
+    "key": "Katarina",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "lillia": {
+    "key": "Lillia",
+    "skin": 1,
+    "skinName": "Spirit Blossom Lillia"
+  },
+  "taric": {
+    "key": "Taric",
+    "skin": 4,
+    "skinName": "Pool Party Taric"
+  },
+  "neeko": {
+    "key": "Neeko",
+    "skin": 10,
+    "skinName": "Star Guardian Neeko"
+  },
+  "olaf": {
+    "key": "Olaf",
+    "skin": 4,
+    "skinName": "Pentakill Olaf"
+  },
+  "kennen": {
+    "key": "Kennen",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "varus": {
+    "key": "Varus",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "sett": {
+    "key": "Sett",
+    "skin": 56,
+    "skinName": "HEARTSTEEL Sett"
+  },
+  "elise": {
+    "key": "Elise",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "gnar": {
+    "key": "Gnar",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "kayn": {
+    "key": "Kayn",
+    "skin": 20,
+    "skinName": "HEARTSTEEL Kayn"
+  },
+  "ezreal": {
+    "key": "Ezreal",
+    "skin": 43,
+    "skinName": "HEARTSTEEL Ezreal"
+  },
+  "lucian": {
+    "key": "Lucian",
+    "skin": 9,
+    "skinName": "Demacia Vice Lucian"
+  },
+  "jax": {
+    "key": "Jax",
+    "skin": 22,
+    "skinName": "Empyrean Jax"
+  },
+  "illaoi": {
+    "key": "Illaoi",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "annie": {
+    "key": "Annie",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "ashe": {
+    "key": "Ashe",
+    "skin": 43,
+    "skinName": "Ocean Song Ashe"
+  },
+  "ziggs": {
+    "key": "Ziggs",
+    "skin": 14,
+    "skinName": "Sugar Rush Ziggs"
+  },
+  "gragas": {
+    "key": "Gragas",
+    "skin": 20,
+    "skinName": "Space Groove Gragas"
+  },
+  "camille": {
+    "key": "Camille",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "lulu": {
+    "key": "Lulu",
+    "skin": 26,
+    "skinName": "Space Groove Lulu"
+  },
+  "karthus": {
+    "key": "Karthus",
+    "skin": 4,
+    "skinName": "Pentakill Karthus"
+  },
+  "zoe": {
+    "key": "Zoe",
+    "skin": 2,
+    "skinName": "Pool Party Zoe"
+  },
+  "braum": {
+    "key": "Braum",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "lux": {
+    "key": "Lux",
+    "skin": 19,
+    "skinName": "Space Groove Lux"
+  },
+  "seraphine": {
+    "key": "Seraphine",
+    "skin": 1,
+    "skinName": "K/DA ALL OUT Seraphine Indie"
+  },
+  "qiyana": {
+    "key": "Qiyana",
+    "skin": 2,
+    "skinName": "True Damage Qiyana"
+  },
+  "renekton": {
+    "key": "Renekton",
+    "skin": 6,
+    "skinName": "Pool Party Renekton"
+  },
+  "nasus": {
+    "key": "Nasus",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "tristana": {
+    "key": "Tristana",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "briar": {
+    "key": "Briar",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "amumu": {
+    "key": "Amumu",
+    "skin": 3,
+    "skinName": "Emumu"
+  },
+  "renata": {
+    "key": "Renata",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "samira": {
+    "key": "Samira",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "bard": {
+    "key": "Bard",
+    "skin": 17,
+    "skinName": "Cafe Cuties Bard"
+  },
+  "kaisa": {
+    "key": "Kaisa",
+    "skin": 26,
+    "skinName": "K/DA ALL OUT Kai'Sa"
+  },
+  "galio": {
+    "key": "Galio",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "draven": {
+    "key": "Draven",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "ahri": {
+    "key": "Ahri",
+    "skin": 28,
+    "skinName": "K/DA ALL OUT Ahri"
+  },
+  "ekko": {
+    "key": "Ekko",
+    "skin": 19,
+    "skinName": "True Damage Ekko"
+  },
+  "senna": {
+    "key": "Senna",
+    "skin": 1,
+    "skinName": "True Damage Senna"
+  },
+  "swain": {
+    "key": "Swain",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "syndra": {
+    "key": "Syndra",
+    "skin": 7,
+    "skinName": "Pool Party Syndra"
+  },
+  "viego": {
+    "key": "Viego",
+    "skin": 10,
+    "skinName": "Dissonance of Pentakill Viego"
+  },
+  "ksante": {
+    "key": "KSante",
+    "skin": 8,
+    "skinName": "HEARTSTEEL K'Sante"
+  },
+  "malzahar": {
+    "key": "Malzahar",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "evelynn": {
+    "key": "Evelynn",
+    "skin": 15,
+    "skinName": "K/DA ALL OUT Evelynn"
+  },
+  "aurora": {
+    "key": "Aurora",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "thresh": {
+    "key": "Thresh",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "jinx": {
+    "key": "Jinx",
+    "skin": 4,
+    "skinName": "Star Guardian Jinx"
+  },
+  "garen": {
+    "key": "Garen",
+    "skin": 14,
+    "skinName": "Demacia Vice Garen"
+  },
+  "graves": {
+    "key": "Graves",
+    "skin": 5,
+    "skinName": "Pool Party Graves"
+  },
+  "leona": {
+    "key": "Leona",
+    "skin": 21,
+    "skinName": "Battle Academia Leona"
+  },
+  "shyvana": {
+    "key": "Shyvana",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "kayle": {
+    "key": "Kayle",
+    "skin": 9,
+    "skinName": "Pentakill Kayle"
+  },
+  "jhin": {
+    "key": "Jhin",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "alistar": {
+    "key": "Alistar",
+    "skin": 10,
+    "skinName": "Moo Cow Alistar"
+  },
+  "vayne": {
+    "key": "Vayne",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "mel": {
+    "key": "Mel",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "yone": {
+    "key": "Yone",
+    "skin": 45,
+    "skinName": "HEARTSTEEL Yone"
+  },
+  "aphelios": {
+    "key": "Aphelios",
+    "skin": 30,
+    "skinName": "HEARTSTEEL Aphelios"
+  },
+  "wukong": {
+    "key": "MonkeyKing",
+    "skin": 3,
+    "skinName": "Jade Dragon Wukong"
+  },
+  "xayah": {
+    "key": "Xayah",
+    "skin": 17,
+    "skinName": "Brave Phoenix Xayah"
+  },
+  "yuumi": {
+    "key": "Yuumi",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "yasuo": {
+    "key": "Yasuo",
+    "skin": 18,
+    "skinName": "True Damage Yasuo"
+  },
+  "dr_mundo": {
+    "key": "DrMundo",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "akali_td": {
+    "key": "Akali",
+    "skin": 15,
+    "skinName": "True Damage Akali"
+  },
+  "zac": {
+    "key": "Zac",
+    "skin": 2,
+    "skinName": "Pool Party Zac"
+  },
+  "akali_kda": {
+    "key": "Akali",
+    "skin": 32,
+    "skinName": "K/DA ALL OUT Akali"
+  },
+  "yorick": {
+    "key": "Yorick",
+    "skin": 2,
+    "skinName": "Pentakill Yorick"
+  },
+  "gwen": {
+    "key": "Gwen",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "twisted_fate": {
+    "key": "TwistedFate",
+    "skin": 4,
+    "skinName": "Tango Twisted Fate"
+  },
+  "teemo": {
+    "key": "Teemo",
+    "skin": 47,
+    "skinName": "Space Groove Teemo"
+  },
+  "nunu": {
+    "key": "Nunu",
+    "skin": 16,
+    "skinName": "Space Groove Nunu & Willump"
+  },
+  "miss_fortune": {
+    "key": "MissFortune",
+    "skin": 7,
+    "skinName": "Arcade Miss Fortune"
+  },
+  "rell": {
+    "key": "Rell",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "leesin": {
+    "key": "LeeSin",
+    "skin": 51,
+    "skinName": "Heavenscale Lee Sin"
+  },
+  "taliyah": {
+    "key": "Taliyah",
+    "skin": 3,
+    "skinName": "Pool Party Taliyah"
+  },
+  "vi": {
+    "key": "Vi",
+    "skin": 29,
+    "skinName": "Arcane Undercity Vi"
+  },
+  "janna": {
+    "key": "Janna",
+    "skin": 8,
+    "skinName": "Sacred Sword Janna"
+  },
+  "mordekaiser": {
+    "key": "Mordekaiser",
+    "skin": 3,
+    "skinName": "Pentakill Mordekaiser"
+  },
+  "nidalee": {
+    "key": "Nidalee",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "pyke": {
+    "key": "Pyke",
+    "skin": 45,
+    "skinName": "Empyrean Pyke"
+  },
+  "rakan": {
+    "key": "Rakan",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "zeri": {
+    "key": "Zeri",
+    "skin": 0,
+    "skinName": "default"
+  },
+  "sona": {
+    "key": "Sona",
+    "skin": 6,
+    "skinName": "DJ Sona"
+  },
+  "vladimir": {
+    "key": "Vladimir",
+    "skin": 0,
+    "skinName": "default"
+  }
+}
